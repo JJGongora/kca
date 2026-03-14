@@ -1,0 +1,252 @@
+<style>
+    body {
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
+
+        & .sys-error-container {
+            background-color: var(--sys-bg);
+            color: var(--sys-text);
+            font-family: var(--sys-mono);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            padding: 35px 20px;
+
+            & .sys-error-header {
+                width: 100%;
+                max-width: 800px;
+                display: flex;
+                align-items: center;
+                gap: 15px;
+                padding-bottom: 20px;
+                border-bottom: 1px solid var(--sys-border);
+                margin-bottom: 20px;
+
+                & .sys-icon {
+                    color: var(--sys-red);
+                }
+            }
+
+            & .sys-error-body {
+                width: 100%;
+                max-width: 800px;
+
+                & .sys-actions {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 10px;
+                    margin-bottom: 30px;
+                }
+            }
+        }
+    }
+
+    :root {
+        --sys-bg: #0d1117;
+        --sys-card: #161b22;
+        --sys-border: #30363d;
+        --sys-text: #c9d1d9;
+        --sys-red: #f85149;
+        --sys-accent: #58a6ff;
+        --sys-mono: 'Consolas', 'Monaco', 'Courier New', monospace;
+    }
+
+
+
+
+
+    .sys-code {
+        display: block;
+        font-size: 0.9rem;
+        color: var(--sys-red);
+        font-weight: bold;
+    }
+
+    .sys-status {
+        font-size: 1.5rem;
+        font-weight: bold;
+        letter-spacing: -1px;
+    }
+
+
+
+    .sys-message {
+        font-size: 1rem;
+        margin-bottom: 25px;
+        border-left: 3px solid var(--sys-red);
+        padding-left: 15px;
+    }
+
+    /* Tabla de Metadatos */
+    .sys-metadata {
+        background: var(--sys-card);
+        border: 1px solid var(--sys-border);
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        font-size: 0.85rem;
+    }
+
+    .meta-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 4px 0;
+        border-bottom: 1px dashed var(--sys-border);
+    }
+
+    .meta-row:last-child {
+        border-bottom: none;
+    }
+
+    .meta-label {
+        color: #8b949e;
+    }
+
+    .meta-value {
+        color: var(--sys-text);
+    }
+
+    .meta-value.highlight {
+        color: var(--sys-accent);
+        font-weight: bold;
+    }
+
+    /* Botones estilo Terminal */
+
+
+    .btn-sys {
+        background: transparent;
+        border: 1px solid var(--sys-border);
+        color: var(--sys-text);
+        padding: 8px 16px;
+        font-family: var(--sys-mono);
+        cursor: pointer;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+    }
+
+    .btn-sys:hover {
+        background: var(--sys-border);
+    }
+
+    .btn-sys.btn-primary {
+        background: var(--sys-text);
+        color: var(--sys-bg);
+        font-weight: bold;
+        border-color: var(--sys-text);
+    }
+
+    /* Stack Trace Box */
+    .sys-stack-trace {
+        margin-top: 20px;
+        border: 1px solid var(--sys-border);
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    .stack-header {
+        background: #21262d;
+        padding: 5px 10px;
+        font-size: 0.75rem;
+        color: #8b949e;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .sys-stack-trace pre {
+        background: #0d1117;
+        padding: 15px;
+        margin: 0;
+        overflow-x: auto;
+        font-size: 0.8rem;
+        color: var(--sys-red);
+        white-space: pre-wrap;
+        /* Ajuste de línea */
+    }
+</style>
+
+<div class="sys-error-container">
+
+    <div class="sys-error-header">
+        <div class="sys-icon">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z">
+                </path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+        </div>
+        <div class="sys-title">
+            <span class="sys-code">ERR_CODE_<%= error.code %></span>
+            <span class="sys-status">
+                <%= error.title.toUpperCase() %>
+            </span>
+        </div>
+    </div>
+
+    <div class="sys-error-body">
+
+        <div class="sys-message">
+            <%- error.description %>
+        </div>
+
+        <div class="sys-metadata">
+            <div class="meta-row">
+                <span class="meta-label">REQUEST ID:</span>
+                <span class="meta-value">
+                    <%= error?.meta?.requestId %>
+                </span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">TIMESTAMP:</span>
+                <span class="meta-value">
+                    <%= error?.meta?.timestamp %>
+                </span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">ENDPOINT:</span>
+                <span class="meta-value highlight">
+                    <%= error?.meta?.method %>
+                        <%= error?.meta?.path %>
+                </span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">USER:</span>
+                <span class="meta-value">
+                    <%= error?.meta?.user %>
+                </span>
+            </div>
+        </div>
+
+        <div class="sys-actions">
+            <% if (error.button) { %>
+                <a href="<%= error.button.url %>" class="btn-sys btn-primary">
+                    &gt; <%= error.button.text %>
+                </a>
+                <% } %>
+                    <button onclick="window.location.reload()" class="btn-sys">
+                        Recargar
+                    </button>
+                    <button onclick="history.back()" class="btn-sys">
+                        &lt; Atrás
+                    </button>
+        </div>
+
+        <% if (err) { %>
+            <div class="sys-stack-trace">
+                <div class="stack-header">
+                    <span>SERVER STACK TRACE</span>
+                    <button onclick="navigator.clipboard.writeText(this.nextElementSibling.innerText)"
+                        title="Copiar Log">📋</button>
+                </div>
+                <pre><code><%= err %></code></pre>
+            </div>
+            <% } %>
+    </div>
+</div>
