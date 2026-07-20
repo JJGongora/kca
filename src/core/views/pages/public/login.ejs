@@ -1,0 +1,311 @@
+<%- include(`../../partials/public/loader.ejs`) %>
+
+<div class="kca-login-layout">
+    <div class="login-card">
+        <div class="login-header">
+            <div class="brand-logo-container">
+                <img src="<%- assets_address %>/public/images/logos/kca_icon.svg">
+            </div>
+            <h1 class="login-title">Iniciar sesión</h1>
+            <p class="login-subtitle">Ingresa tus credenciales para acceder al dominio de tu congregación</p>
+        </div>
+
+                <form class="login-form" onsubmit="login(this, event)">
+                    <div class="form-group">
+                        <label for="email" class="form-label">Correo electrónico</label>
+                        <div class="input-wrapper">
+                            <div class="input-icon">
+                                <%- icon('mail') %>
+                            </div>
+                            <input type="text" id="email" name="username" class="form-input" placeholder="tu@correo.com"
+                                required autocomplete="email">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="label-row">
+                            <label for="password" class="form-label">Contraseña</label>
+                            <a href="/auth/recover" class="forgot-password-link">¿Olvidaste tu contraseña?</a>
+                        </div>
+                        <div class="input-wrapper">
+                            <div class="input-icon">
+                                <%- icon('lock') %>
+                            </div>
+                            <input type="password" id="password" name="password" class="form-input"
+                                placeholder="••••••••" required autocomplete="current-password">
+                        </div>
+                    </div>
+
+                    <div class="cf-turnstile" data-sitekey="<%- turnstileSiteKey %>"></div>
+
+                    <button type="submit" class="btn-submit">
+                        <span>Acceder</span>
+                        <%- icon('arrow-right') %>
+                    </button>
+                </form>
+    </div>
+</div>
+
+<style>
+    body {
+        grid-template-rows: auto !important;
+        min-height: 100dvh !important;
+        margin: 0;
+        padding: 0;
+    }
+
+    .kca-login-layout {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: var(--gray-10);
+        padding: 2rem 1rem;
+        font-family: -apple-system, "Google Sans", sans-serif;
+        box-sizing: border-box !important;
+        height: 100%;
+
+        .login-card {
+            background-color: var(--text-light);
+            width: 100%;
+            max-width: 440px;
+            padding: 3rem 2.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--gray-30);
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05);
+
+            .login-header {
+                text-align: center;
+                margin-bottom: 2.5rem;
+
+                .brand-logo-container {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 75px;
+                    height: 75px;
+                    background-color: var(--primary-10);
+                    color: var(--primary-70);
+                    border-radius: 14px;
+                    margin-bottom: 1.25rem;
+
+                    img {
+                        width: 50px;
+                        height: 50px;
+                        stroke-width: 1.75;
+                    }
+                }
+
+                .login-title {
+                    font-size: 1.5rem;
+                    color: var(--gray-90);
+                    font-weight: 700;
+                    margin: 0 0 0.5rem 0;
+                    letter-spacing: -0.01em;
+                }
+
+                .login-subtitle {
+                    font-size: 0.95rem;
+                    color: var(--gray-60);
+                    margin: 0;
+                    line-height: 1.5;
+                }
+            }
+
+            .response-container {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                padding: 1rem 1.25rem;
+                border-radius: 8px;
+                margin-bottom: 2rem;
+                font-size: 0.9rem;
+                font-weight: 500;
+
+                svg {
+                    width: 20px;
+                    height: 20px;
+                    flex-shrink: 0;
+                }
+
+                &.response-error {
+                    background-color: #fef2f2;
+                    color: var(--meeting-living);
+                    border: 1px solid #fecaca;
+                }
+
+                &.response-success {
+                    background-color: var(--primary-10);
+                    color: var(--primary-80);
+                    border: 1px solid var(--primary-20);
+                }
+            }
+
+            .login-form {
+                display: flex;
+                flex-direction: column;
+                gap: 1.5rem;
+
+                .form-group {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 0.5rem;
+
+                    .label-row {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                    }
+
+                    .form-label {
+                        font-size: 0.9rem;
+                        font-weight: 600;
+                        color: var(--gray-80);
+                    }
+
+                    .forgot-password-link {
+                        font-size: 0.85rem;
+                        color: var(--primary-60);
+                        text-decoration: none;
+                        font-weight: 500;
+                        transition: color 0.15s ease;
+
+                        &:hover {
+                            color: var(--primary-80);
+                            text-decoration: underline;
+                        }
+                    }
+
+                    .input-wrapper {
+                        position: relative;
+                        display: flex;
+                        align-items: center;
+
+                        .input-icon {
+                            position: absolute;
+                            left: 1rem;
+                            color: var(--gray-50);
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+
+                            svg {
+                                width: 18px;
+                                height: 18px;
+                                stroke-width: 2;
+                            }
+                        }
+
+                        .form-input {
+                            width: 100%;
+                            padding: 0.75rem 1rem 0.75rem 2.75rem;
+                            border: 1px solid var(--gray-40);
+                            border-radius: 8px;
+                            font-size: 0.95rem;
+                            color: var(--gray-90);
+                            background-color: var(--text-light);
+                            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+                            font-family: inherit;
+
+                            &::placeholder {
+                                color: var(--gray-40);
+                            }
+
+                            &:focus {
+                                outline: none;
+                                border-color: var(--primary-50);
+                                box-shadow: 0 0 0 3px var(--primary-20);
+                            }
+                        }
+                    }
+                }
+
+                .security-challenge {
+                    display: flex;
+                    justify-content: center;
+                    margin-top: 0.5rem;
+                }
+
+                .btn-submit {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 8px;
+                    width: 100%;
+                    padding: 0.875rem;
+                    margin-top: 0.5rem;
+                    background-color: var(--primary-70);
+                    color: var(--text-light);
+                    border: none;
+                    border-radius: 8px;
+                    font-size: 1rem;
+                    font-weight: 600;
+                    cursor: pointer;
+                    transition: background-color 0.15s ease, transform 0.1s ease;
+                    font-family: -apple-system, "Google Sans", sans-serif;
+
+                    svg {
+                        width: 18px;
+                        height: 18px;
+                        stroke-width: 2;
+                        transition: all 0.3s ease-in-out;
+                    }
+
+                    &:hover {
+                        background-color: var(--primary-80);
+
+                        svg {
+                            transform: translateX(5px);
+                        }
+                    }
+
+                    &:active {
+                        transform: scale(0.99);
+                    }
+                }
+            }
+        }
+
+        @media (max-width: 768px) {
+            padding: 1.5rem 1rem;
+
+            .login-card {
+                padding: 2.5rem 1.5rem;
+                border: none;
+                box-shadow: 0 4px 15px -5px rgba(15, 23, 42, 0.05);
+            }
+        }
+    }
+</style>
+
+<script>
+    async function login(form, event) {
+        try {
+            toggle_loader(`global_loader`, form);
+            event?.preventDefault();
+            
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            const turnstileToken = formData.get("cf-turnstile-response");
+            data.token = turnstileToken;
+
+            const res = await fetch(`/api/auth/login`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+            const res_json = await res.json();
+            if (res_json?.success != true) {
+                show_backend_response(`global_back_message_container`, res_json, 12000);
+            } else {
+                window.resetFormDirtyState();
+                window.location.href=`/`;
+            }
+
+            toggle_loader(`global_loader`, form);
+        } catch (error) {
+            toggle_loader(`global_loader`, form);
+            show_backend_response(`global_back_message_container`, error);
+        }
+    }
+</script>

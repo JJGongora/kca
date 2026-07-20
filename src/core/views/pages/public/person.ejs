@@ -1,0 +1,881 @@
+<%- include(`../../partials/public/loader.ejs`) %>
+
+<div class="kca-profile-container">
+
+    <form id="person_details" class="profile-form" onsubmit="submit_person(this, event)"
+        data-permissions="<%- granted_permissions.join(',') %>"
+    >
+        <input type="hidden" name="id" value="<%- person?.id %>">
+        <div class="profile-header-card">
+            <div class="profile-avatar-wrapper">
+                <div class="profile-avatar">
+                    <%- icon('user') %>
+                </div>
+            </div>
+            <div class="profile-title-area">
+                <h1 class="person-name"><%- `${person?.lastname}, ${person?.name}` %></h1>
+                <div class="person-badges">
+                    <% person?.designations?.forEach(designation => { if (designation?.active) { %>
+                        <span class="badge badge-primary"><%- t(`designations:${designation?.type}`) %></span>
+                    <% }}); %>
+                    <% if(person?.group_role) { %>
+                        <span class="badge badge-outline"><%- `${t(`designations:${person?.group_role}`)} de grupo` %></span>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-sections-grid">
+
+            <div class="section-card">
+                <div class="section-header">
+                    <%- icon('contact-2') %>
+                        <h2>Datos personales</h2>
+                </div>
+                <div class="section-body form-grid">
+                    <div class="form-group">
+                        <label for="name" class="form-label">Nombre(s)</label>
+                        <input type="text" id="name" name="name" class="form-input capitalized" value="<%- person?.name %>" required disabled data-restricted="persons:update">
+                    </div>
+                    <div class="form-group">
+                        <label for="lastname" class="form-label">Apellidos</label>
+                        <input type="text" id="lastname" name="lastname" class="form-input capitalized" value="<%- person?.lastname %>" required disabled data-restricted="persons:update">
+                    </div>
+                    <div class="form-group">
+                        <label for="display_name" class="form-label">Nombre preferido</label>
+                        <input type="text" id="display_name" name="display_name" class="form-input capitalized" value="<%- person?.display_name %>" required disabled data-restricted="persons:update">
+                    </div>
+                    <div class="form-group">
+                        <label for="gender" class="form-label">Sexo</label>
+                        <div class="select-wrapper">
+                            <select id="gender" name="gender" class="form-select" disabled data-restricted="persons:update">
+                                <option value="male" <%- person?.gender == 'male' ? 'selected' : '' %>>Hombre</option>
+                                <option value="female" <%- person?.gender == 'female' ? 'selected' : '' %>>Mujer</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="birthdate" class="form-label">Fecha de nacimiento</label>
+                        <input type="date" id="birthdate" name="birth_date" class="form-input" value="<%- person?.birth_date %>" disabled data-restricted="persons:update">
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-header">
+                    <%- icon('book-heart') %>
+                        <h2>Datos espirituales</h2>
+                </div>
+                <div class="section-body form-grid">
+                    <div class="form-group">
+                        <label for="baptism_date" class="form-label">Fecha de bautismo</label>
+                        <input type="date" id="baptism_date" name="spiritual_status[baptism_date]" class="form-input" value="<%- person?.baptism_date %>" disabled data-restricted="persons:update:spiritual">
+                    </div>
+                    <div class="form-group">
+                        <label for="hope" class="form-label">Esperanza</label>
+                        <div class="select-wrapper">
+                            <select id="hope" name="spiritual_status[hope]" class="form-select" disabled data-restricted="persons:update:spiritual">
+                                <option value="anointed" <%- person?.hope == 'anointed' ? 'selected' : '' %>>Ungido</option>
+                                <option value="other_sheep" <%- person?.hope == 'other_sheep' ? 'selected' : '' %>>Otras ovejas</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="spiritual_status" class="form-label">Estado espiritual</label>
+                        <div class="select-wrapper">
+                            <select id="spiritual_status" name="spiritual_status[spiritual_status]" class="form-select" disabled data-restricted="persons:update:spiritual">
+                                <option value="">Publicador</option>
+                                <option value="ministerial_servant" <%- (person?.designations?.some(designation => (designation?.type == 'ministerial_servant' && designation?.active))) ? 'selected' : '' %>>Siervo ministerial</option>
+                                <option value="elder" <%- (person?.designations?.some(designation => (designation?.type == 'elder' && designation?.active))) ? 'selected' : '' %>>Anciano</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="service_group" class="form-label">Grupo de servicio</label>
+                        <div class="select-wrapper">
+                            <select id="service_group" name="spiritual_status[service_group]" class="form-select" disabled data-restricted="persons:update:spiritual">
+                                <%-  %>
+                                <%-  %>
+                                <option value="uuid-grupo-1" selected>Grupo de Servicio 1</option>
+                                <option value="uuid-grupo-2">Grupo de Servicio 2</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card grid-col-span-full">
+                <div class="section-header">
+                    <%- icon('map-pin') %>
+                        <h2>Información de Contacto</h2>
+                </div>
+                <div class="section-body form-grid grid-3-cols">
+                    <div class="form-group">
+                        <label for="phone" class="form-label">Teléfono principal</label>
+                        <input type="tel" id="phone" name="contact[phone]" class="iti-phone form-input" value="<%- person?.phone %>" disabled data-restricted="persons:update">
+                    </div>
+                    <div class="form-group">
+                        <label for="email" class="form-label">Correo electrónico</label>
+                        <input type="email" id="email" name="contact[email]" class="form-input" value="<%- person?.email %>" disabled data-restricted="persons:update">
+                    </div>
+                    <div class="form-group grid-col-span-full">
+                        <label for="address" class="form-label">Dirección física</label>
+                        <textarea type="text" id="address" name="contact[address]" class="form-input capitalized" disabled data-restricted="persons:update"><%- person?.address %></textarea>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="section-card mt-card">
+            <div class="section-header space-between">
+                <div class="header-left">
+                    <%- icon('history') %>
+                        <h2>Designaciones</h2>
+                </div>
+                <button type="button" class="btn-icon-small" disabled data-restricted="persons:update:spiritual">
+                    <%- icon('plus') %>
+                        <span>Añadir</span>
+                </button>
+            </div>
+            
+            <div class="kca-history-list" data-dynamic-list="designations" data-item-selector=".history-item">
+                <% person?.designations?.forEach((designation, index) => { %>
+                    <div class="history-item">
+                        <input type="hidden" name="designations[<%- index %>][id]" value="<%- designation?.id %>" data-field="id">
+                        <input type="hidden" name="designations[<%- index %>][type]" value="<%- designation?.type %>" data-field="type">
+                        <input type="hidden" name="designations[<%- index %>][since]" value="<%- designation?.since %>" data-field="since">
+                        <input type="hidden" name="designations[<%- index %>][until]" value="<%- designation?.until %>" data-field="until">
+                        <input type="hidden" name="designations[<%- index %>][remarks]" value="<%- designation?.remarks %>" data-field="remarks">
+
+                        <div class="history-main">
+                            <div class="history-icon icon-<%- designation?.active ? 'active' : 'inactive' %>">
+                                <%- icon('award') %>
+                            </div>
+                            <div class="history-details">
+                                <div class="history-title-row">
+                                    <span class="history-title" data-display-title><%- t(`designations:${designation?.type}`) %></span>
+                                    <span class="status-badge status-<%- designation?.active ? 'active' : 'inactive' %>"><%- designation?.active ? 'Activa' : 'Finalizada' %></span>
+                                </div>
+                                <div class="history-dates">
+                                    <%- icon('calendar') %>
+                                    <span><%- `${utilities?.db_date_to_short(designation?.since) || '**'} - ${utilities?.db_date_to_short(designation?.until) || 'actualidad'}` %></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="history-actions">
+                            <button type="button" class="btn-action-ghost" onclick="openGlobalDrawer(this, 'global_drawer')" disabled data-restricted="persons:update:spiritual">
+                                <%- icon('pencil') %>
+                            </button>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+        </div>
+
+        <div id="global_drawer" class="drawer-overlay">
+            <div class="drawer-content">
+                <div class="drawer-header">
+                    <h2 data-drawer-heading>Editar designación</h2>
+                    <button type="button" class="btn-close" onclick="closeGlobalDrawer('global_drawer')" disabled data-restricted="persons:update:spiritual">
+                        <%- icon('x') %>
+                    </button>
+                </div>
+                
+                <div class="drawer-body form-grid">
+                    <input type="hidden" data-drawer-field="id" disabled>
+                    
+                    <div class="form-group grid-col-span-full">
+                        <label for="drawer_type" class="form-label">Tipo de designación</label>
+                        <div class="select-wrapper">
+                            <select id="drawer_type" class="form-select" data-drawer-field="type" data-drawer-title-source disabled data-restricted="persons:update:spiritual">
+                                <option value="elder">Anciano</option>
+                                <option value="ministerial_servant">Siervo Ministerial</option>
+                                <option value="regular_pioneer">Precursor Regular</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="drawer_since" class="form-label">Desde</label>
+                        <input type="date" id="drawer_since" class="form-input" data-drawer-field="since" disabled data-restricted="persons:update:spiritual">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="drawer_until" class="form-label">Hasta</label>
+                        <input type="date" id="drawer_until" class="form-input" data-drawer-field="until" disabled data-restricted="persons:update:spiritual">
+                    </div>
+                    
+                    <div class="form-group grid-col-span-full">
+                        <label for="drawer_remarks" class="form-label">Observaciones</label>
+                        <textarea id="drawer_remarks" class="form-input" data-drawer-field="remarks" disabled data-restricted="persons:update:spiritual"></textarea>
+                    </div>
+                </div>
+
+                <div class="drawer-footer">
+                    <button type="button" class="btn-danger" onclick="deleteFromGlobalDrawer('global_drawer', 'esta designación')" disabled data-restricted="persons:update:spiritual">
+                        <%- icon('trash') %> Eliminar
+                    </button>
+                    <div class="footer-actions">
+                        <button type="button" class="btn-outline" onclick="closeGlobalDrawer('global_drawer')" disabled data-restricted="persons:update:spiritual">Cancelar</button>
+                        <button type="button" class="btn-primary" onclick="saveGlobalDrawer('global_drawer')" disabled data-restricted="persons:update:spiritual">Guardar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="kca-action-bar">
+    <div class="action-bar-container">
+        <div class="action-buttons">
+            <% if(granted_permissions?.includes(`persons:remove`)) { %>
+            <button class="btn-action-warning">
+                <%- icon('trash-2') %>
+                    <span>Eliminar</span>
+            </button>
+            <% } if(granted_permissions?.includes(`persons:update`)) { %>
+            <button class="btn-action-outline" data-edit-toggle onclick="toggleEditMode(true, 'person_details')">
+                <%- icon('pencil') %>
+                    <span>Editar</span>
+            </button>            
+            <div id="edit_actions" data-edit-actions style="display: none;">                
+                <button class="btn-action-outline" id="submit_save_button" onclick="submit_person(document.getElementById('person_details'), event)">
+                    <%- icon(`save`) %>
+                    <span>Guardar</span>
+                </button>
+                <button class="btn-action-warning" onclick="cancelEditMode('person_details')">
+                    <%- icon('ban') %>
+                        <span>Cancelar</span>
+                </button>
+            </div>
+            <% } if(granted_permissions?.includes(`records:read`)) { %>        
+            <button class="btn-action-primary">
+                <%- icon('file-text') %>
+                    <span>Registro (S-21)</span>
+            </button>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="<%- assets_address %>/intl-input/dist/css/intlTelInput.css">
+<style>
+    .kca-profile-container {
+        max-width: 100%;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        box-sizing: border-box;
+        overflow-x: hidden;
+        font-family: -apple-system, BlinkMacSystemFont, 'Google Sans', sans-serif;
+    }
+
+    .profile-header-card {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        background-color: var(--text-light);
+        padding: 2rem;
+        border-radius: 12px;
+        border: 1px solid var(--gray-30);
+        margin-bottom: 1.5rem;
+        box-shadow: 0 4px 15px -5px rgba(15, 23, 42, 0.02);
+
+        .profile-avatar-wrapper {
+            position: relative;
+
+            .profile-avatar {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 80px;
+                height: 80px;
+                background-color: var(--primary-10);
+                color: var(--primary-70);
+                border-radius: 20px;
+
+                svg {
+                    width: 40px;
+                    height: 40px;
+                    stroke-width: 1.5;
+                }
+            }
+        }
+
+        .profile-title-area {
+            .person-name {
+                font-size: 1.75rem;
+                color: var(--gray-90);
+                font-weight: 700;
+                margin: 0 0 0.5rem 0;
+                letter-spacing: -0.01em;
+                text-transform: capitalize;
+            }
+
+            .person-badges {
+                display: flex;
+                gap: 0.5rem;
+                flex-wrap: wrap;
+
+                .badge {
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                    padding: 0.25rem 0.75rem;
+                    border-radius: 999px;
+                    letter-spacing: 0.02em;
+                    text-transform: capitalize;
+                }
+
+                .badge-primary {
+                    background-color: var(--primary-10);
+                    color: var(--primary-80);
+                    border: 1px solid var(--primary-20);
+                }
+
+                .badge-outline {
+                    background-color: var(--gray-10);
+                    color: var(--gray-70);
+                    border: 1px solid var(--gray-30);
+                }
+            }
+        }
+    }
+
+    .profile-sections-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        align-items: start;
+    }
+
+    .section-card {
+        background-color: var(--text-light);
+        border-radius: 12px;
+        border: 1px solid var(--gray-30);
+        width: 100%;
+        max-width: 100%;
+        overflow: hidden;
+
+        &.mt-card {
+            margin-top: 1.5rem;
+        }
+
+        &.grid-col-span-full {
+            grid-column: 1 / -1;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1.25rem 1.5rem;
+            background-color: var(--gray-10);
+            border-bottom: 1px solid var(--gray-20);
+
+            &.space-between {
+                justify-content: space-between;
+            }
+
+            .header-left {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+            }
+
+            svg {
+                width: 20px;
+                height: 20px;
+                color: var(--primary-60);
+            }
+
+            h2 {
+                font-size: 1.1rem;
+                color: var(--gray-90);
+                margin: 0;
+                font-weight: 600;
+            }
+
+            .btn-icon-small {
+                display: flex;
+                align-items: center;
+                gap: 0.4rem;
+                background-color: var(--text-light);
+                border: 1px solid var(--gray-30);
+                padding: 0.4rem 0.75rem;
+                border-radius: 6px;
+                font-size: 0.8rem;
+                font-weight: 600;
+                color: var(--gray-70);
+                cursor: pointer;
+                transition: all 0.15s;
+
+                svg {
+                    width: 14px;
+                    height: 14px;
+                    color: currentColor;
+                }
+
+                &:hover {
+                    background-color: var(--primary-10);
+                    border-color: var(--primary-30);
+                    color: var(--primary-70);
+                }
+            }
+        }
+
+        .section-body {
+            padding: 1.5rem;
+        }
+    }
+
+    /* === FORMULARIOS (Inputs y Selects) === */
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.25rem;
+
+        &.grid-3-cols {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .grid-col-span-full {
+            grid-column: 1 / -1;
+        }
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+
+        .form-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--gray-70);
+        }
+
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 0.65rem 1rem;
+            border: 1px solid var(--gray-40);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            color: var(--gray-90);
+            background-color: var(--text-light);
+            font-family: inherit;
+            transition: border-color 0.15s, box-shadow 0.15s;
+            box-sizing: border-box !important;
+
+            &:focus {
+                outline: none;
+                border-color: var(--primary-50);
+                box-shadow: 0 0 0 3px var(--primary-10);
+            }
+
+            &.capitalized {
+                text-transform: capitalize;
+            }
+
+            &:disabled {
+                background-color: var(--gray-10);
+                color: var(--gray-50);
+                cursor: not-allowed;
+            }
+        }
+
+        .select-wrapper {
+            position: relative;
+
+            .form-select {
+                appearance: none;
+                -webkit-appearance: none;
+                padding-right: 2.5rem;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+                background-repeat: no-repeat;
+                background-position: right 1rem center;
+                background-size: 14px;
+            }
+        }
+    }
+    .kca-history-list {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .history-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--gray-20);
+        transition: background-color 0.15s ease;
+
+        &:last-child {
+            border-bottom: none;
+        }
+
+        &:hover {
+            background-color: var(--gray-10);
+        }
+    }
+
+    .history-main {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+    }
+
+    .history-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        flex-shrink: 0;
+
+        svg {
+            width: 20px;
+            height: 20px;
+            stroke-width: 1.5;
+        }
+
+        &.icon-active {
+            background-color: var(--primary-10);
+            color: var(--primary-70);
+        }
+
+        &.icon-inactive {
+            background-color: var(--gray-10);
+            color: var(--gray-50);
+            border: 1px solid var(--gray-20);
+        }
+    }
+
+    .history-details {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+
+    .history-title-row {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+
+        .history-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--gray-90);
+            text-transform: capitalize;
+        }
+    }
+
+    .history-dates {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.85rem;
+        color: var(--gray-50);
+
+        svg {
+            width: 14px;
+            height: 14px;
+        }
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+
+        &.status-active {
+            background-color: var(--green-10, #dcfce7);
+            color: var(--green-70, #166534);
+        }
+
+        &.status-inactive {
+            background-color: var(--gray-20);
+            color: var(--gray-60);
+        }
+    }
+
+    .btn-action-ghost {
+        background: none;
+        border: none;
+        color: var(--gray-50);
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: 8px;
+        transition: all 0.15s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        &:hover {
+            background-color: var(--gray-20);
+            color: var(--primary-70);
+        }
+    }
+
+    @media (max-width: 500px) {
+        .history-item {
+            align-items: flex-start;
+            padding: 1rem;
+        }
+
+        .history-main {
+            gap: 1rem;
+        }
+
+        .history-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+
+            svg {
+                width: 16px;
+                height: 16px;
+            }
+        }
+
+        .history-title-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.3rem;
+        }
+    }
+
+    @media (max-width: 992px) {
+        .profile-sections-grid {
+            grid-template-columns: 1fr;
+            /* Apila las tarjetas una sobre otra */
+        }
+
+        .form-grid.grid-3-cols {
+            grid-template-columns: 1fr 1fr;
+            /* Pasa de 3 a 2 columnas */
+        }
+    }
+
+    @media (max-width: 768px) {
+        .kca-profile-container {
+            padding: 0 1rem;
+            margin: 1rem auto;
+        }
+
+        /* Centra el avatar y los badges en móviles */
+        .profile-header-card {
+            flex-direction: column;
+            text-align: center;
+            padding: 1.5rem;
+
+            .person-badges {
+                justify-content: center;
+            }
+        }
+
+        /* Todos los formularios se hacen de 1 sola columna */
+        .form-grid,
+        .form-grid.grid-3-cols {
+            grid-template-columns: 1fr;
+        }
+
+        /* Reduce el padding interno de las tarjetas para ahorrar espacio */
+        .section-card {
+            .section-header {
+                padding: 1rem 1.25rem;
+            }
+
+            .section-body {
+                padding: 1.25rem;
+            }
+        }
+
+        /* Reduce los márgenes de la tabla para aprovechar el espacio de pantalla */
+        .kca-table {
+
+            th,
+            td {
+                padding: 0.85rem 1rem;
+            }
+        }
+    }
+
+    .drawer-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(15, 23, 42, 0.5);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+        z-index: 1000;
+        display: flex;
+        justify-content: flex-end;
+
+        &.open {
+            opacity: 1;
+            visibility: visible;
+
+            & .drawer-content {
+                transform: translateX(0);
+            }
+        }
+
+        & .drawer-content {
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            background-color: #ffffff;
+            box-shadow: -4px 0 25px rgba(0, 0, 0, 0.08);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+
+            & .drawer-header {
+                padding: 1.5rem;
+                border-bottom: 1px solid #e2e8f0;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+
+                & h2 {
+                    margin: 0;
+                    font-size: 1.25rem;
+                    color: #0f172a;
+                    font-weight: 600;
+                }
+
+                & .btn-close {
+                    background: transparent;
+                    border: none;
+                    cursor: pointer;
+                    color: #64748b;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 0.25rem;
+                    border-radius: 0.25rem;
+                    transition: background-color 0.2s;
+
+                    &:hover {
+                        background-color: #f1f5f9;
+                        color: #0f172a;
+                    }
+                }
+            }
+
+            & .drawer-body {
+                padding: 1.5rem;
+                flex-grow: 1;
+                overflow-y: auto;
+                display: flex;
+                flex-direction: column;
+                gap: 1.25rem;
+            }
+
+            & .drawer-footer {
+                padding: 1.5rem;
+                border-top: 1px solid #e2e8f0;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 0.75rem;
+                flex-wrap: wrap;
+
+                & .footer-actions {
+                    display: flex;
+                    gap: 0.75rem;
+                }
+            }
+        }
+    }
+</style>
+
+<script src="<%- assets_address %>/intl-input/dist/js/intlTelInput.js"></script>
+<script fetchpriority="high">
+    var itiInstances = [];
+    const telInputs = document.querySelectorAll(".iti-phone");
+    telInputs.forEach(function (input) {
+        var instance = window.intlTelInput(input, {
+            initialCountry: "mx",
+            separateDialCode: false,
+            strictMode: true,
+            loadUtils: () => import('<%- assets_address %>/intl-input/dist/js/utils.js'),
+        });
+        itiInstances.push(instance);
+    });
+
+    /*
+        let errorFound = false;
+        telInputs.forEach((input, index) => {
+            const instance = itiInstances[index];
+            input.classList.remove("error-border");
+
+            if (input?.value?.trim() == "") {
+                return;
+            } 
+
+            if (instance.isValidNumber()) {
+                data[input.name] = instance.getNumber();
+            } else {
+                errorFound = true;
+                input.classList.add("error-border");
+            }
+        });
+        if (errorFound) {
+            throw({message: "Algunos números telefónicos son incorrectos."});
+        }
+    */
+    
+    async function submit_person(form, event) {
+        try {
+            toggle_loader(`global_loader`);
+            event?.preventDefault();
+            
+            const disabledInputs = form.querySelectorAll(':disabled');
+            disabledInputs.forEach(input => input.disabled = false);
+
+            const formData = new FormData(form);
+            let data = Object.fromEntries(formData.entries());
+            data = appendTrashBinToData(data);
+
+            disabledInputs.forEach(input => input.disabled = true);
+
+            const res = await fetch(`/api/persons/<%- (person) ? 'update' : 'create' %>`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+            const res_json = await res.json();
+            if (res_json?.success) {
+                show_backend_response(`global_back_message_container`, res_json, 5000, form.id);
+            } else {
+                show_backend_response(`global_back_message_container`, res_json, 8000, form.id);
+            }
+            toggle_loader(`global_loader`);
+        } catch (error) {
+            toggle_loader(`global_loader`);
+            show_backend_response(`global_back_message_container`, error, 8000, form.id);
+            console.error("Error al actualizar la información de la persona:", error);
+        }
+    }
+
+
+    
+</script>

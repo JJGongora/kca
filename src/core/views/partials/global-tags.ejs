@@ -1,0 +1,268 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Noto+Sans:ital,wght@0,100..900;1,100..900&family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Raleway:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="<%- assets_address %>/public/styles/colors.css">
+<script>
+
+    let timeout_backend;
+    function show_backend_response(message_container_id, response, await_time, form_id) {        
+        const message_container = document?.getElementById(message_container_id);
+        const response_container = message_container?.children?.[0];
+        
+        let html_response = ``;
+
+        let step_style;
+        if(Array.isArray(response)) {
+
+            response.forEach((step) => {
+                if (!step) return;
+                let step_style = '';
+                switch (step?.status) {
+                    case 'success':
+                        step_style = '--custom-back: #c6dfc7; --custom-font: #416b4b;';
+                        clearTrashBin();
+                        window.resetFormDirtyState();
+                        toggleEditMode(false, form_id);
+                        break;
+                        
+                    case 'updated':
+                        step_style = '--custom-back: #cce5ff; --custom-font: #004085;';
+                        clearTrashBin();
+                        window.resetFormDirtyState();
+                        toggleEditMode(false, form_id);
+                        break;
+                        
+                    case 'warning':
+                        step_style = '--custom-back: #ffedb2; --custom-font: #e65100;';
+                        break;
+                        
+                    case 'failed':
+                    default:
+                        step_style = '--custom-back: #E9ADAD; --custom-font: #881414;';
+                        break;
+                }
+
+                html_response += `
+                    <li style="${step_style}">
+                        <span>${step?.message}</span>
+                    </li>
+                `;
+            });
+
+        } else {
+            step_style = (response?.success) ? '--custom-back: #c6dfc7; --custom-font: #416b4b;' : ((response?.success == 'warning') ? '--custom-back: #ffedb2; --custom-font: #e65100;' : '--custom-back: #E9ADAD; --custom-font: #881414;');
+            response_container.style = step_style;
+            html_response += `
+                <li style="${step_style}">
+                    <span>${(response?.error) ? response?.error?.message : response?.message}</span>
+                </li>
+            `;
+            if(response?.success) {
+                window.resetFormDirtyState();
+                clearTrashBin();
+                toggleEditMode(false, form_id);
+            }           
+        }
+
+        response_container.innerHTML = html_response;
+        message_container.classList.toggle("active", true);
+        if (timeout_backend) { clearTimeout(timeout_backend); }
+        timeout_backend = setTimeout(() => { hide_backend_response(message_container) }, Number(await_time) || 6000);
+    }
+
+    function hide_backend_response(message_container) {
+        message_container.classList.toggle("active", false);
+    }
+
+    function toggle_loader(loader_id, form) {
+        const loader = document?.getElementById(loader_id);
+        if (!loader) return;
+        const is_active = loader.classList.toggle('active');
+        if (form) {
+            const buttons = form.querySelectorAll('button, input[type="submit"], input[type="button"]');
+            buttons.forEach(button => {
+                button.disabled = is_active;
+            });
+        }
+    }
+
+    window.FormTrashBin = {};
+    function appendTrashBinToData(data) {
+        if (Object.keys(window?.FormTrashBin)?.length > 0) {
+            data.to_remove = window?.FormTrashBin;
+        }
+        return data;
+    }
+    function clearTrashBin() {
+        window.FormTrashBin = {};
+    }
+
+    function removeDynamicItem(button_element, item_id) {
+        const listContainer = button_element?.closest('[data-dynamic-list]');
+        const entityName = listContainer?.dataset?.dynamicList;
+        const itemSelector = listContainer?.dataset?.itemSelector;
+
+        if (item_id && item_id !== 'undefined' && item_id !== '') {
+            if (!window?.FormTrashBin?.[entityName]) window.FormTrashBin[entityName] = [];
+            window.FormTrashBin[entityName].push(item_id);
+        }
+
+        button_element?.closest(itemSelector)?.remove();
+        reindexGroup(listContainer, itemSelector, entityName);
+    }
+    function reindexGroup(node_container, itemSelector, name_prefix) {
+        const items = node_container?.querySelectorAll(itemSelector);
+        const securePrefix = name_prefix?.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');        
+        const regex = new RegExp(`(${securePrefix}\\[)\\d+(\\])`, 'g');
+
+        items.forEach((item, newIndex) => {
+            const inputs = item?.querySelectorAll('input, select, textarea');
+            
+            inputs.forEach(input => {
+                if (input?.name && regex?.test(input?.name)) {
+                    input.name = input?.name?.replace(regex, `$1${newIndex}$2`);
+                }
+            });
+        });
+        
+        return items?.length;
+    }
+
+    let activeEditRow = null;
+    function openGlobalDrawer(buttonElement, drawerId) {
+        const listContainer = buttonElement.closest('[data-dynamic-list]');
+        activeEditRow = buttonElement.closest(listContainer.dataset.itemSelector);
+        
+        if (!activeEditRow) return;
+
+        const drawer = document.getElementById(drawerId);
+        const rowInputs = activeEditRow.querySelectorAll('[data-field]');
+        
+        rowInputs.forEach(input => {
+            const fieldName = input.dataset.field;
+            const drawerInput = drawer.querySelector(`[data-drawer-field="${fieldName}"]`);
+            if (drawerInput) {
+                drawerInput.value = input.value;
+            }
+        });
+
+        drawer.classList.add('open');
+    }
+    function closeGlobalDrawer(drawerId) {
+        document.getElementById(drawerId).classList.remove('open');
+        setTimeout(() => { activeEditRow = null; }, 300);
+    }
+    function saveGlobalDrawer(drawerId) {
+        if (!activeEditRow) return;
+
+        const drawer = document.getElementById(drawerId);
+        const drawerInputs = drawer.querySelectorAll('[data-drawer-field]');
+        
+        drawerInputs.forEach(drawerInput => {
+            const fieldName = drawerInput.dataset.drawerField;
+            const rowInput = activeEditRow.querySelector(`[data-field="${fieldName}"]`);
+            if (rowInput) {
+                rowInput.value = drawerInput.value;
+            }
+        });
+
+        const titleDisplay = activeEditRow.querySelector('[data-display-title]');
+        const mainTitleInput = drawer.querySelector('[data-drawer-title-source]');
+        
+        if (titleDisplay && mainTitleInput) {
+            titleDisplay.textContent = mainTitleInput.options 
+                ? mainTitleInput.options[mainTitleInput.selectedIndex].text 
+                : mainTitleInput.value;
+        }
+
+        closeGlobalDrawer(drawerId);
+    }
+    function deleteFromGlobalDrawer(drawerId, data_type) {
+        if (!activeEditRow) return;
+
+        if(confirm(`¡Atención! Está a punto de borrar ${data_type || 'este registro'} de la base de datos. Este registro no podrá ser recuperado. ¿Desea continuar?`)) {
+            const listContainer = activeEditRow.closest('[data-dynamic-list]');
+            const entityName = listContainer.dataset.dynamicList;
+            const itemSelector = listContainer.dataset.itemSelector;
+            const idField = activeEditRow.querySelector('[data-field="id"]');
+            const itemId = idField ? idField.value : null;
+
+            if (itemId && itemId !== 'undefined' && itemId !== '') {
+                if (!window.FormTrashBin) window.FormTrashBin = {};
+                if (!window.FormTrashBin[entityName]) window.FormTrashBin[entityName] = [];
+                window.FormTrashBin[entityName].push(itemId);
+            }
+
+            activeEditRow.remove();
+            reindexGroup(listContainer, itemSelector, entityName);
+            closeGlobalDrawer(drawerId);
+        } else { return; }
+    }
+
+
+    // Dirty Form Checker
+    window.isFormDirty = false;
+    window.resetFormDirtyState = () => {
+        window.isFormDirty = false;
+    };
+    const checkDirtyState = (event) => {
+        const form = event.target.closest('form');
+        if (!form) return;
+        if (form.method && form.method.toLowerCase() === 'get') return;
+        if (event.target.type === 'search') return;
+        window.isFormDirty = true;
+    };
+    document.addEventListener('input', checkDirtyState);
+    document.addEventListener('change', checkDirtyState);
+    document.addEventListener('submit', () => {
+        resetFormDirtyState();
+    });
+    window.addEventListener('beforeunload', (event) => {
+        if (window.isFormDirty) {
+            event.preventDefault();
+            event.returnValue = '';
+        }
+    });    
+    function cancelAndGoBack(path) {
+        window.resetFormDirtyState();
+        window.location.href = path;
+    }
+
+    function toggleEditMode(isEditing, formId) {
+        const form = document.getElementById(formId);
+        if (!form) return;
+
+        const grantedPerms = (form.dataset.permissions || '').split(',').map(p => p.trim()).filter(Boolean);
+
+        const toggleBtn = document.querySelector('[data-edit-toggle]');
+        const actionContainer = document.querySelector('[data-edit-actions]');
+
+        if (toggleBtn) toggleBtn.style.display = isEditing ? 'none' : 'flex';
+        if (actionContainer) actionContainer.style.display = isEditing ? 'flex' : 'none';
+
+        const elements = form.querySelectorAll('input, select, textarea, button');
+
+        elements.forEach(el => {
+            if (el.hasAttribute('data-edit-toggle') || el.closest('[data-edit-actions]')) return;
+
+            if (!isEditing) {
+                el.disabled = true;
+            } else {
+                const restrictions = (el.dataset.restricted || '').split(',').map(r => r.trim()).filter(Boolean);
+                
+                if (restrictions.length > 0) {
+                    const hasAccess = restrictions.every(req => grantedPerms.includes(req));
+                    el.disabled = !hasAccess;
+                } else {
+                    el.disabled = false;
+                }
+            }
+        });
+    }
+
+    function cancelEditMode(formId) {
+        toggleEditMode(false, formId);
+        window.resetFormDirtyState();
+    }
+
+</script>

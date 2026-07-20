@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        
+        <style>
+            :root {
+                --primary-10: #f0fdfa;
+                --primary-20: #ccfbf1;
+                --primary-30: #99f6e4;
+                --primary-40: #5eead4;
+                --primary-50: #2dd4bf;
+                --primary-60: #14b8a6;
+                --primary-70: #0f766e;
+                --primary-80: #115e59;
+                --primary-90: #134e4a;
+                --primary-100: #042f2e;
+
+                --warm-10: #fdf8f6;
+                --warm-20: #f2e8e5;
+                --warm-30: #e3d5d0;
+                --warm-40: #d4b8b0;
+                --warm-50: #c59b90;
+                --warm-60: #b07d6f;
+                --warm-70: #8c5b4e;
+                --warm-80: #70473c;
+                --warm-90: #57352d;
+                --warm-100: #3b221c;
+
+                --gray-10: #f8fafc;
+                --gray-20: #f1f5f9;
+                --gray-30: #e2e8f0;
+                --gray-40: #cbd5e1;
+                --gray-50: #94a3b8;
+                --gray-60: #64748b;
+                --gray-70: #475569;
+                --gray-80: #334155;
+                --gray-90: #1e293b;
+                --gray-100: #0f172a;
+
+                --meeting-treasures: #2c6e7a;
+                --meeting-treasures-tit: #1d4e57;
+                --meeting-apply: #c28e23;
+                --meeting-apply-tit: #9e7115;
+                --meeting-living: #a83227;
+                --meeting-living-tit: #7a221a;
+
+                --text-light: #ffffff;
+                --text-dark: var(--gray-90);
+            }
+            
+            @page {
+                size: letter;
+                margin: 6mm;
+            }
+
+            body {
+                font-family: Segoe UI, sans-serif;
+                color: #0f172a;
+                margin: 0;
+            }
+
+            .header-container {
+                text-align: center;
+                margin-bottom: 15px;
+            }
+
+            .main-title {
+                font-size: 16px;
+                font-weight: 700;
+                margin: 0;
+            }
+
+            .sub-title {
+                font-size: 10px;
+                color: #64748b;
+                margin: 0;
+            }
+
+            .grid-container {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 15px;
+                align-items: start;
+            }
+
+            .group-card {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                margin-bottom: 20px;
+            }
+
+            .group-header {
+                background-color: var(--primary-70);
+                color: white;
+                font-weight: 700;
+                font-size: 10px;
+                padding: 4px 0;
+                text-align: center;
+                margin-bottom: 10px;
+                border-radius: 3px;
+            }
+
+            .member-item {
+                line-height: 1;
+                display: flex;
+                flex-direction: column;
+                padding: 4px 8px;
+                row-gap: 3px;
+                &+.member-item {
+                    border-top: 1px var(--gray-30) solid;
+                }
+            }
+
+            .member-name {
+                font-weight: 600;
+                font-size: 10px;
+                display: inline;
+            }
+
+            .member-status {
+                color: #dc2626;
+                font-size: 8px;
+                font-weight: 600;
+                display: inline;
+                margin-left: 3px;
+            }
+
+            .member-roles {                
+                display: flex;
+                flex-wrap: wrap;
+                gap: 3px;
+                row-gap: 2px;
+
+                .badge {
+                    padding: 2px 5px;
+                    border-radius: 3px;
+                    background-color: var(--gray-30);
+                    color: var(--gray-80);
+                    font-size: 0.5rem;
+                    display: flex;
+                    width: fit-content;
+                    margin: 0;
+
+                    &.green {
+                        background-color: var(--primary-20);
+                        color: var(--primary-70);
+                    }
+                    &.group_role {
+                        background-color: var(--warm-30);
+                        color: var(--warm-80);
+                    }
+                }
+            }
+        </style>
+    </head>
+    <body>
+
+        <div class="header-container">
+            <h1 class="main-title">Grupos de servicio</h1>
+            <p class="sub-title">
+                Congregación <%- utilities?.to_title_case(`${persons?.congregation?.name} - ${persons?.congregation?.location}`) %>
+            </p>
+        </div>
+
+        <div class="grid-container">
+            <% persons.groups.forEach((group, index)=> { %>
+                <% const groupNum=group?.service_group?.number || (index + 1); %>
+                    <div class="group-card">
+                        <div class="group-header">Grupo <%- groupNum %></div>
+
+                        <% group.members?.forEach(member=> { %>
+                            <% let roles=[]; if (member.designations) member.designations.forEach(d=> roles.push(t ?
+                                t(`designations:${d}`) : d));
+                                if (member.group_role) roles.push(t ? t(`designations:${member.group_role}`) :
+                                member.group_role);
+                                const rolesText = roles.length > 0 ? roles.join(', ') : '';
+                                %>
+                                <div class="member-item">
+                                    <div class="member-name"><%- utilities?.to_title_case(member.display_name) %></div>
+                                    <% if (member.is_active===false) { %>
+                                        <div class="member-status">[Inactivo]</div>
+                                    <% } %>
+
+                                    <% if(member?.designations?.length > 0) { %>
+                                    <div class="member-roles">
+                                        <% member?.designations?.forEach(designation => { %>
+                                            <p class="badge <%- (designation == 'elder' || designation == 'ministerial_servant') ? 'green' : '' %>"><%- utilities?.to_title_case(t(`designations:${designation}`)) %></p>
+                                        <% }); %>
+                                        <% if(member?.group_role) { %>
+                                            <p class="badge group_role"><%- utilities?.to_title_case(t(`designations:${member?.group_role}`)) %></p>
+                                        <% } %>
+                                    </div>
+                                    <% } %>
+                                </div>
+                                <% }) %>
+                    </div>
+                    <% }); %>
+        </div>
+
+    </body>
+</html>

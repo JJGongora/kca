@@ -1,0 +1,168 @@
+<% const loaderMessages=[ "Acomodando las sillas del Salón..." , "Afinando los micrófonos..."
+    , "Revisando el mapa del territorio..." , "Calculando el informe de este mes..."
+    , "Esperando a que el hermano termine su comentario..." , "Preparando el mostrador de publicaciones..."
+    , "Buscando el texto bíblico..." , "Verificando la conexión de Zoom..." , "Actualizando el tablero de anuncios..."
+    ]; const randomMessage=loaderMessages[Math.floor(Math.random() * loaderMessages.length)]; %>
+
+    <div class="kca-formal-loader" id="global_loader">
+        <div class="loader-panel">
+            <div class="system-spinner-container">
+                <div class="spinner-ring"></div>
+                <div class="spinner-ring-inner"></div>
+                <div class="spinner-icon">
+                    <%- icon('network') %>
+                </div>
+            </div>
+            <div class="loader-text-group">
+                <h2 class="loader-heading">Procesando solicitud</h2>
+                <p class="loader-status">
+                    <%- randomMessage %>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .kca-formal-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(248, 250, 252, 0.85);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            font-family: -apple-system, "Google Sans", sans-serif;
+
+            &.active {
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .loader-panel {
+                display: flex;
+                align-items: center;
+                gap: 1.5rem;
+                background-color: var(--text-light);
+                padding: 2rem 2.5rem;
+                border-radius: 12px;
+                border: 1px solid var(--gray-30);
+                box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05);
+                max-width: 480px;
+                box-sizing: border-box !important;
+
+                .system-spinner-container {
+                    position: relative;
+                    width: 56px;
+                    height: 56px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-shrink: 0;
+
+                    .spinner-ring {
+                        position: absolute;
+                        inset: 0;
+                        border: 3px solid var(--gray-20);
+                        border-top-color: var(--primary-60);
+                        border-radius: 50%;
+                        animation: systemSpin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+                    }
+
+                    .spinner-ring-inner {
+                        position: absolute;
+                        inset: 6px;
+                        border: 3px solid var(--gray-20);
+                        border-bottom-color: var(--primary-40);
+                        border-radius: 50%;
+                        animation: systemSpinReverse 1.5s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+                    }
+
+                    .spinner-icon {
+                        color: var(--primary-70);
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        animation: iconPulse 2s ease-in-out infinite;
+
+                        svg {
+                            width: 24px;
+                            height: 24px;
+                            stroke-width: 1.75;
+                        }
+                    }
+                }
+
+                .loader-text-group {
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+
+                    .loader-heading {
+                        font-size: 1.15rem;
+                        color: var(--gray-90);
+                        font-weight: 600;
+                        margin: 0 0 0.25rem 0;
+                        letter-spacing: -0.01em;
+                    }
+
+                    .loader-status {
+                        font-size: 0.9rem;
+                        color: var(--gray-60);
+                        margin: 0;
+                        line-height: 1.4;
+                    }
+                }
+            }
+
+            @media (max-width: 768px) {
+                .loader-panel {
+                    flex-direction: column;
+                    text-align: center;
+                    padding: 2.5rem 1.5rem;
+                    width: calc(100% - 2rem);
+                }
+            }
+        }
+
+        @keyframes systemSpin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes systemSpinReverse {
+            0% {
+                transform: rotate(360deg);
+            }
+
+            100% {
+                transform: rotate(0deg);
+            }
+        }
+
+        @keyframes iconPulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.7;
+                transform: scale(0.95);
+            }
+        }
+    </style>

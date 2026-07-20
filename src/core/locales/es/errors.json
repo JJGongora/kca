@@ -1,0 +1,29 @@
+{
+    "404": {
+        "title": "Ruta no encontrada",
+        "description": "Esta ruta no existe en el servidor. Verifique su consulta.",
+        "button1": "Volver al inicio"
+    },
+    "500": {
+        "title": "Error del servidor",
+        "description": "Algo ha ocurrido en el lado del servidor. Por favor, intente más tarde.",
+        "button1": "Volver al inicio"
+    },
+    "turnstile": {
+        "invalid": "Tu código de seguridad parece ser inválido. Por favor, recarga esta página.",
+        "empty": "Por favor, espera unos segundos a que se genere tu token de seguridad."
+    },
+    "login": {
+        "active": "Ya cuentas con una sesión activa.",
+        "wrong-password": "Has ingresado una contraseña incorrecta. Por favor, verifica tus datos.",
+        "not-exists": "Esta cuenta no existe. Por favor, verifica tu usuario o email.",
+        "empty": "Por favor, ingresa tu usuario y contraseña."
+    },
+    "403": {
+        "not-session": "No cuenta con una sesión activa. Por favor, inicie sesión para continuar.",
+        "not-permission": "No cuenta con los permisos necesarios para acceder a este recurso. Si cree que es un error, comuníquese con el administrador.",
+        "title": "Acceso denegado",
+        "description": "No se le ha concedido acceso a este recurso.",
+        "button1": "Volver al inicio"
+    }
+}

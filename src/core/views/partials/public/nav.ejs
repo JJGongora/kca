@@ -1,0 +1,561 @@
+<nav class="kca-navbar">
+    <div class="nav-left" onclick="window.location.href='/'">
+        <div class="brand-logo">
+            <img src="<%- assets_address %>/public/images/logos/kca_icon.svg" alt="Logo"/>
+        </div>
+        <div class="brand-info">
+            <span class="congregation-name"><%- user_session?.current_congregation?.name %></span>
+            <span class="app-badge"><%- user_session?.current_congregation?.location %></span>
+        </div>
+    </div>
+
+    <div class="nav-right">
+        <button class="icon-btn theme-toggle" aria-label="Cambiar tema">
+            <%- icon('moon') %>
+        </button>
+
+        <div class="nav-divider"></div>
+
+        <button class="user-dropdown-btn" id="user_menu_btn">
+            <div class="user-avatar">
+                <%- icon('user') %>
+            </div>
+            <span class="user-name"><%- (user_session?.name?.split(" "))?.[0] || user_session?.name %></span>
+            <%- icon('chevron-down') %>
+        </button>
+    </div>
+</nav>
+
+<div class="kca-user-dropdown" id="user_menu">
+    <div class="dropdown-header">
+        <div class="header-avatar">
+            <%- icon('user') %>
+        </div>
+        <div class="header-info">
+            <span class="user-fullname"><%- user_session?.name %></span>
+            <span class="user-role"><%- t(`global:roles_groups.${user_session?.roles?.[0]?.name}`) %></span>
+        </div>
+    </div>
+
+    <div class="dropdown-divider"></div>
+
+    <% if (user_session?.permissions?.includes('congregations:switch')) { %>
+        <div class="dropdown-context">
+            <label for="congregation_switcher" class="context-label">Congregación activa</label>
+            <div class="context-select-wrapper">
+                <select id="congregation_switcher" class="kca-context-select">
+                    <option value="<%- user_session?.current_congregation?.id %>" selected>
+                        <%- user_session?.current_congregation?.name %>
+                    </option>
+                </select>
+                <div class="select-icon">
+                    <%- icon('chevron-down') %> 
+                </div>
+            </div>
+        </div>
+        <div class="dropdown-divider"></div>
+    <% } %>
+
+    <div class="dropdown-body">
+        <a href="/persona/perfil" class="dropdown-item">
+            <%- icon('contact') %>
+                <span>Mi perfil</span>
+        </a>
+        <a href="/persona/tarjeta-servicio" class="dropdown-item">
+            <%- icon('file-badge-2') %>
+                <span>Mi tarjeta de servicio</span>
+        </a>
+        <a href="/sistema/configuracion" class="dropdown-item">
+            <%- icon('settings') %>
+                <span>Configuración</span>
+        </a>
+    </div>
+
+    <div class="dropdown-divider"></div>
+
+    <div class="dropdown-footer">
+        <button type="button" onclick="window.location.href='/api/auth/logout'" class="dropdown-item danger-item">
+            <%- icon('log-out') %>
+                <span>Cerrar sesión</span>
+        </button>
+    </div>
+</div>
+
+<link href="<%- assets_address %>/tom-select/dist/css/tom-select.css" rel="stylesheet">
+<style>
+
+    .ts-wrapper { 
+
+        .ts-control {
+            background-color: var(--text-light) !important;
+            border: 0 !important;
+            padding: 0 !important;
+            font-size: 0.7rem !important;
+            line-height: 1; 
+        }
+
+        .option {
+            border-bottom: 1px var(--gray-30) solid;
+            line-height: 1.1; 
+            font-size: 0.7rem !important;
+        }
+    }
+
+    .kca-user-dropdown {
+        position: fixed;
+        top: 70px;
+        right: 1.5rem;
+        width: 260px;
+        background-color: var(--text-light);
+        border: 1px solid var(--gray-30);
+        border-radius: 8px;
+        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.1);
+        font-family: system-ui, -apple-system, sans-serif;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px);
+        transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+        z-index: 1000;
+
+        .dropdown-context {
+            padding: 0.85rem 1.25rem;
+            background-color: var(--gray-05); /* Un gris ultra claro para diferenciar la zona */
+
+            .context-label {
+                display: block;
+                font-size: 0.7rem;
+                font-weight: 600;
+                color: var(--gray-50);
+                letter-spacing: 0.5px;
+                margin-bottom: 0.4rem;
+            }
+
+            .context-select-wrapper {
+                position: relative;
+                width: 100%;
+
+                .kca-context-select {
+                    appearance: none; /* Quitamos la flecha fea del navegador */
+                    width: 100%;
+                    padding: 0.5rem 2rem 0.5rem 0.75rem;                    
+                    text-transform: capitalize;
+                    font-weight: 500;
+                    color: var(--gray-80);
+                    background-color: var(--text-light);
+                    border: 1px solid var(--gray-30);
+                    border-radius: 6px;
+                    cursor: pointer;
+                    outline: none;
+                    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+                    box-sizing: border-box !important;
+
+                    &:hover {
+                        border-color: var(--primary-40);
+                    }
+
+                    &:focus {
+                        border-color: var(--primary-50);
+                        box-shadow: 0 0 0 3px var(--primary-10);
+                    }
+                }
+
+                .select-icon {
+                    position: absolute;
+                    top: 50%;
+                    right: 0.75rem;
+                    transform: translateY(-50%);
+                    pointer-events: none; /* Para que el clic pase a través al select */
+                    color: var(--gray-50);
+                    
+                    svg {
+                        width: 16px;
+                        height: 16px;
+                    }
+                }
+            }
+        }
+
+        &.is-active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 1.25rem;
+
+            .header-avatar {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 40px;
+                height: 40px;
+                background-color: var(--primary-10);
+                color: var(--primary-70);
+                border-radius: 6px;
+
+                svg {
+                    width: 20px;
+                    height: 20px;
+                    stroke-width: 2;
+                }
+            }
+
+            .header-info {
+                display: flex;
+                flex-direction: column;
+
+                .user-fullname {
+                    font-size: 0.95rem;
+                    font-weight: 600;
+                    color: var(--gray-90);
+                    line-height: 1.2;
+                    text-transform: capitalize;
+                }
+
+                .user-role {
+                    font-size: 0.8rem;
+                    color: var(--gray-60);
+                    margin-top: 0.15rem;
+                    text-transform: capitalize;
+                }
+            }
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background-color: var(--gray-20);
+            margin: 0;
+        }
+
+        .dropdown-body,
+        .dropdown-footer {
+            padding: 0.5rem;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            border-radius: 6px;
+            color: var(--gray-70);
+            text-decoration: none;
+            background-color: transparent;
+            border: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease;
+            text-align: left;
+
+            svg {
+                width: 18px;
+                height: 18px;
+                color: var(--gray-50);
+                transition: color 0.15s ease;
+            }
+
+            &:hover {
+                background-color: var(--gray-10);
+                color: var(--gray-90);
+
+                svg {
+                    color: var(--primary-60);
+                }
+            }
+
+            &.danger-item {
+                &:hover {
+                    background-color: #fff1f2;
+                    /* Un rojito muy suave de fondo */
+                    color: var(--meeting-living);
+
+                    svg {
+                        color: var(--meeting-living);
+                    }
+                }
+            }
+        }
+
+        .logout-form {
+            margin: 0;
+            padding: 0;
+        }
+
+        @media (max-width: 768px) {
+            right: 1rem;
+            width: calc(100vw - 2rem);
+            max-width: 320px;
+        }
+    }
+
+    .kca-navbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 54px;
+        background-color: var(--text-light);
+        border-bottom: 1px solid var(--gray-30);
+        padding: 0 1.5rem 0 0;
+        font-family: system-ui, -apple-system, sans-serif;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            gap: 1rem;
+            cursor: pointer;
+
+            .brand-logo {
+                height: 100%;
+                aspect-ratio: 1 / 1;
+                background-color: var(--primary-80);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                overflow: hidden;
+
+                img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                }
+            }
+
+            .brand-info {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+
+                .congregation-name {
+                    font-size: 1.05rem;
+                    font-weight: 600;
+                    color: var(--gray-90);
+                    line-height: 1.2;
+                    letter-spacing: -0.01em;
+                    text-transform: capitalize;
+                }
+
+                .app-badge {
+                    font-size: 0.75rem;
+                    font-weight: 500;
+                    color: var(--primary-70);
+                    text-transform: capitalize;
+                    letter-spacing: 0.05em;
+                    margin-top: 0.15rem;
+                }
+            }
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+
+            .icon-btn {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 36px;
+                height: 36px;
+                border: 1px solid transparent;
+                background-color: transparent;
+                color: var(--gray-60);
+                border-radius: 6px;
+                cursor: pointer;
+                transition: all 0.15s ease;
+
+                svg {
+                    width: 18px;
+                    height: 18px;
+                    stroke-width: 2;
+                }
+
+                &:hover {
+                    background-color: var(--gray-10);
+                    color: var(--gray-90);
+                    border-color: var(--gray-30);
+                }
+            }
+
+            .nav-divider {
+                width: 1px;
+                height: 24px;
+                background-color: var(--gray-30);
+                margin: 0 0.25rem;
+            }
+
+            .user-dropdown-btn {
+                display: flex;
+                align-items: center;
+                gap: 0.6rem;
+                padding: 0.35rem 0.5rem 0.35rem 0.35rem;
+                border: 1px solid transparent;
+                background-color: transparent;
+                border-radius: 6px;
+                cursor: pointer;
+                transition: all 0.15s ease;
+
+                .user-avatar {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 32px;
+                    height: 32px;
+                    background-color: var(--gray-20);
+                    color: var(--gray-70);
+                    border-radius: 4px;
+
+                    svg {
+                        width: 16px;
+                        height: 16px;
+                        stroke-width: 2;
+                    }
+                }
+
+                .user-name {
+                    font-size: 0.9rem;
+                    font-weight: 500;
+                    color: var(--gray-80);
+                    text-transform: capitalize;
+                }
+
+                >svg {
+                    width: 14px;
+                    height: 14px;
+                    color: var(--gray-50);
+                    margin-left: 0.25rem;
+                }
+
+                &:hover {
+                    background-color: var(--gray-10);
+                    border-color: var(--gray-30);
+
+                    .user-name {
+                        color: var(--gray-90);
+                    }
+
+                    >svg {
+                        color: var(--gray-70);
+                    }
+                }
+            }
+        }
+
+        @media (max-width: 768px) {
+            padding: 0 1rem 0 0;
+
+            .nav-left {
+                .brand-info {
+                    .app-badge {
+                        display: none;
+                    }
+
+                    .congregation-name {
+                        font-size: 0.95rem;
+                        max-width: 140px;
+                        line-height: 110%;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                    }
+                }
+            }
+
+            .nav-right {
+                gap: 0.25rem;
+
+                .user-dropdown-btn {
+
+                    .user-name,
+                    >svg {
+                        display: none;
+                    }
+                }
+            }
+        }
+    }   
+
+</style>
+
+<script src="<%- assets_address %>/tom-select/dist/js/tom-select.complete.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const user_button = document.getElementById('user_menu_btn');
+        const user_menu = document.getElementById('user_menu');
+
+        if (user_button && user_menu) {
+            user_button.addEventListener('click', (e) => {
+                e.stopPropagation();
+                user_menu.classList.toggle('is-active');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!user_menu.contains(e.target) && !user_button.contains(e.target)) {
+                    user_menu.classList.remove('is-active');
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    user_menu.classList.remove('is-active');
+                }
+            });
+        }
+
+        const switcher = document.getElementById('congregation_switcher');
+        let cong_list_loaded = false;
+        if (switcher) {
+            const tomSelect = new TomSelect(switcher, {
+                create: false,
+                sortField: { field: "text", direction: "asc" },
+                placeholder: "Buscar congregación..."
+            });
+
+            user_button.addEventListener('click', async () => {
+                if (cong_list_loaded) return;
+                
+                try {
+                    const res = await fetch('/api/congregations/list', {
+                            method: "GET",
+                            headers: { "Accept": "application/json" }
+                        });
+                    const data = await res.json();
+                    
+                    if (data?.success || data?.length > 0) {
+                        tomSelect.clearOptions();
+                        data.congregations.forEach(cong => {
+                            tomSelect.addOption({ 
+                                value: cong?.id, 
+                                text: `${(cong?.number) ? `${cong?.number} - ` : ''}${cong?.name}-${cong?.location}`
+                            });
+                        });
+                        tomSelect.refreshOptions(false);
+                        cong_list_loaded = true;
+                    }
+                } catch (error) {
+                    show_backend_response(`global_back_message_container`, error, 8000, form.id);
+                }
+            });
+
+            tomSelect.on('change', async function(value) {
+                const res = await fetch('/api/congregations/switch', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ target: value })
+                });
+                const result = await res.json();
+                if (result?.success) {
+                    window.location.reload(); 
+                }
+            });
+        }
+    });
+</script>

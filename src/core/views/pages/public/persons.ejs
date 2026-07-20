@@ -1,0 +1,708 @@
+<%- include(`../../partials/public/loader.ejs`) %>
+
+<div class="kca-page-banner">
+    <div class="banner-image-container">
+        <img src="<%- assets_address %>/public/images/congregation-cover.jpg" alt="Portada de la congregación" class="banner-img">
+        <div class="banner-solid-overlay"></div>
+    </div>
+    <div class="banner-content">
+        <div class="banner-text">
+            <h1 class="banner-title">Personas</h1>
+            <p class="banner-subtitle"></p>
+        </div>
+        <div class="banner-icon">
+            <%- icon('building') %>
+        </div>
+    </div>
+</div>
+
+<div class="kca-toolbar">
+    <div class="toolbar-container">
+        <button type="button" class="btn-open-filters" id="btnOpenFilters">
+            <%- icon('sliders-horizontal') %>
+                <span>Filtros</span>
+        </button>
+
+        <div class="active-filters-summary">
+            <span class="summary-text">Todos los integrantes</span>
+        </div>
+    </div>
+</div>
+
+
+<div class="kca-modal-overlay" id="filterModal">
+    <div class="kca-modal">
+        <div class="modal-header">
+            <div class="modal-title">
+                <%- icon('filter') %>
+                    <h3>Filtros de búsqueda</h3>
+            </div>
+            <button type="button" class="btn-close-modal" id="btnCloseFilters">
+                <%- icon('x') %>
+            </button>
+        </div>
+
+        <form class="modal-form" method="GET" action="/persons">
+            <div class="modal-body">
+
+                <div class="filter-group">
+                    <label for="filter-name" class="filter-label">Nombre</label>
+                    <div class="select-wrapper">
+                        <%- icon('search') %>
+                        <input type="text" id="filter-name" name="name" class="filter-select" value="<%- filters?.name %>">
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filter-sexo" class="filter-label">Sexo</label>
+                    <div class="select-wrapper">
+                        <%- icon('gantt-chart-square') %>
+                            <select id="filter-sexo" name="gender" class="filter-select">
+                                <option value="">Todos</option>
+                                <option value="male" <%- (filters?.gender == 'male') ? 'selected' : '' %>>Hombre</option>
+                                <option value="female" <%- (filters?.gender == 'female') ? 'selected' : '' %>>Mujer</option>
+                            </select>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filter-designacion" class="filter-label">Designación</label>
+                    <div class="select-wrapper">
+                        <%- icon('award') %>
+                            <select id="filter-designacion" name="designation" class="filter-select">
+                                <option value="">Todas</option>
+                                <option value="auxiliar_pioneer" <%- (filters?.designation == 'auxiliar_pioneer') ? 'selected' : '' %>>Precursor auxiliar</option>
+                                <option value="regular_pioneer" <%- (filters?.designation == 'regular_pioneer') ? 'selected' : '' %>>Precursor regular</option>
+                                <option value="special_pioneer" <%- (filters?.designation == 'special_pioneer') ? 'selected' : '' %>>Precursor especial</option>
+                            </select>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filter-nombramiento" class="filter-label">Estado espiritual</label>
+                    <div class="select-wrapper">
+                        <%- icon('shield') %>
+                            <select id="filter-nombramiento" name="spiritual_status" class="filter-select">
+                                <option value="">Todos</option>
+                                <option value="elder" <%- (filters?.spiritual_status == 'elder') ? 'selected' : '' %>>Anciano</option>
+                                <option value="ministerial_servant" <%- (filters?.spiritual_status == 'ministerial_servant') ? 'selected' : '' %>>Siervo ministerial</option>
+                            </select>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <a href="/persons" class="btn-modal-secondary">
+                    Limpiar
+                </a>
+                <button type="submit" class="btn-modal-primary">
+                    Aplicar filtros
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="kca-groups-layout">
+    <div class="groups-grid">
+
+        <% persons?.groups?.forEach((group, index) => { %>
+            <div class="group-card">
+                <div class="group-card-top">
+                    <div class="group-title-wrap">
+                        <%- icon('network') %>
+                            <h2>Grupo <%- group?.service_group?.number || index + 1 %></h2>
+                    </div>
+                    <span class="group-count"><%- `${group?.members?.length} ${group?.members?.length > 1 ? 'integrantes' : 'integrante'}` %></span>
+                </div>
+
+                <div class="group-members-list">
+                    <% group?.members?.forEach(member => { %>
+                    <div class="member-item" onclick="window.location.href='/persons/<%- member?.id %>'">
+                        <div class="member-avatar <%- (member?.is_inactive) ? 'avatar-warm' : '' %>">
+                            <%- icon('user') %>
+                        </div>
+                        <div class="member-info">
+                            <span class="member-name"><%- `${member?.name} ${member?.lastname}` %></span>
+                            <div class="member-roles">
+                                <% member?.designations?.forEach(designation => { %>
+                                <span <%- (designation == 'coordinator' || designation == 'service_overseer' || designation == 'secretary') ? 'class="committee"' : '' %>><%- t(`designations:${designation}`) %></span>
+                                <% }); %>
+                                <% if(member?.group_role) { %>
+                                <span><%- t(`designations:${member?.group_role}`) %></span>
+                                <% } %>
+                                <% if(member?.is_inactive) { %>
+                                <span class="warm-role">inactivo</span>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                    <% }); %>
+                </div>
+            </div>
+        <% }); %>
+    </div>
+</div>
+
+<div class="kca-action-bar">
+    <div class="action-bar-container">
+        <div class="action-buttons">
+            <button class="btn-action-outline" onclick="print_list()">
+                <%- icon('printer') %>
+                    <span>Imprimir lista</span>
+            </button>
+            <button class="btn-action-primary">
+                <%- icon('book-user') %>
+                    <span>Imprimir directorio</span>
+            </button>
+        </div>
+        <div class="action-stats">
+            <%- icon('users') %>
+                <span><%- `Mostrando ${persons?.total_members} persona${(persons?.total_members > 1) ? 's' : ''} en ${persons?.groups?.length} grupo${(persons?.groups?.length > 1) ? 's' : ''}` %></span>
+        </div>
+    </div>
+</div>
+
+<style>
+    main {
+        font-family: apple-system, BlinkMacSystemFont, "Google Sans", sans-serif;
+        display: grid;
+        grid-template-rows: max-content max-content auto max-content;
+    }
+
+    .kca-page-banner {
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+        margin: 2rem 2rem 1rem 2rem;
+        min-height: 130px;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 4px 15px -5px rgba(15, 23, 42, 0.02);
+
+        .banner-image-container {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+
+            .banner-img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+            }
+
+            .banner-solid-overlay {
+                position: absolute;
+                inset: 0;
+                background-color: rgba(30, 41, 59, 0.8);
+            }
+        }
+
+        .banner-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 2rem 2.5rem;
+
+            .banner-text {
+                .banner-title {
+                    font-size: 1.75rem;
+                    color: #ffffff;
+                    margin: 0 0 0.3rem 0;
+                    font-weight: 600;
+                    letter-spacing: -0.01em;
+                }
+
+                .banner-subtitle {
+                    font-size: 0.95rem;
+                    color: rgba(255, 255, 255, 0.8);
+                    margin: 0;
+                }
+            }
+
+            .banner-icon {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 56px;
+                height: 56px;
+                background-color: rgba(255, 255, 255, 0.1);
+                border: 1px solid rgba(255, 255, 255, 0.15);
+                border-radius: 12px;
+                color: #ffffff;
+
+                svg {
+                    width: 26px;
+                    height: 26px;
+                    stroke-width: 1.75;
+                }
+            }
+        }
+    }
+
+    .kca-toolbar {
+        margin: 0 2rem 1.5rem 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--gray-20);
+
+        .toolbar-container {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+
+            .btn-open-filters {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.6rem 1.25rem;
+                background-color: var(--text-light);
+                border: 1px solid var(--gray-40);
+                border-radius: 6px;
+                color: var(--gray-80);
+                font-size: 0.9rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.15s ease;
+                box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+
+                svg {
+                    width: 16px;
+                    height: 16px;
+                    color: var(--primary-60);
+                }
+
+                &:hover {
+                    background-color: var(--gray-10);
+                    border-color: var(--gray-50);
+                    color: var(--gray-90);
+                }
+            }
+
+            .active-filters-summary {
+                font-size: 0.9rem;
+                color: var(--gray-50);
+                font-weight: 500;
+            }
+        }
+    }
+
+    .kca-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background-color: rgba(15, 23, 42, 0.4);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+
+        &.modal-active {
+            opacity: 1;
+            visibility: visible;
+
+            .kca-modal {
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .kca-modal {
+            background-color: var(--text-light);
+            width: 100%;
+            max-width: 450px;
+            border-radius: 12px;
+            border: 1px solid var(--gray-30);
+            box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.1);
+            transform: scale(0.95) translateY(10px);
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+
+            .modal-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 1.25rem 1.5rem;
+                background-color: var(--gray-10);
+                border-bottom: 1px solid var(--gray-20);
+
+                .modal-title {
+                    display: flex;
+                    align-items: center;
+                    gap: 0.6rem;
+                    color: var(--gray-90);
+
+                    svg {
+                        width: 18px;
+                        height: 18px;
+                        color: var(--primary-60);
+                        stroke-width: 2;
+                    }
+
+                    h3 {
+                        margin: 0;
+                        font-size: 1.1rem;
+                        font-weight: 600;
+                        letter-spacing: -0.01em;
+                    }
+                }
+
+                .btn-close-modal {
+                    background: none;
+                    border: none;
+                    color: var(--gray-50);
+                    cursor: pointer;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 0.4rem;
+                    border-radius: 6px;
+                    transition: background-color 0.15s ease, color 0.15s ease;
+
+                    svg {
+                        width: 20px;
+                        height: 20px;
+                    }
+
+                    &:hover {
+                        background-color: var(--gray-20);
+                        color: var(--gray-90);
+                    }
+                }
+            }
+
+            .modal-body {
+                padding: 1.5rem;
+                display: flex;
+                flex-direction: column;
+                gap: 1.25rem;
+
+                .filter-group {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 0.4rem;
+
+                    .filter-label {
+                        font-size: 0.85rem;
+                        font-weight: 600;
+                        color: var(--gray-70);
+                    }
+
+                    .select-wrapper {
+                        position: relative;
+                        display: flex;
+                        align-items: center;
+
+                        svg {
+                            position: absolute;
+                            left: 0.85rem;
+                            width: 16px;
+                            height: 16px;
+                            color: var(--gray-40);
+                            pointer-events: none;
+                        }
+
+                        .filter-select {
+                            width: 100%;
+                            padding: 0.75rem 1rem 0.75rem 2.5rem;
+                            border: 1px solid var(--gray-40);
+                            border-radius: 6px;
+                            font-size: 0.95rem;
+                            color: var(--gray-80);
+                            background-color: var(--text-light);
+                            font-family: inherit;
+                            cursor: pointer;
+                            appearance: none;
+                            -webkit-appearance: none;
+
+                            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+                            background-repeat: no-repeat;
+                            background-position: right 0.85rem center;
+                            background-size: 14px;
+
+                            &:focus {
+                                outline: none;
+                                border-color: var(--primary-50);
+                            }
+                        }
+                    }
+                }
+            }
+
+            .modal-footer {
+                display: flex;
+                justify-content: flex-end;
+                align-items: center;
+                gap: 1rem;
+                padding: 1.25rem 1.5rem;
+                border-top: 1px solid var(--gray-20);
+                background-color: var(--gray-10);
+
+                .btn-modal-secondary {
+                    font-size: 0.9rem;
+                    color: var(--gray-60);
+                    text-decoration: none;
+                    font-weight: 600;
+                    padding: 0.5rem 1rem;
+                    border-radius: 6px;
+                    transition: background-color 0.15s ease, color 0.15s ease;
+
+                    &:hover {
+                        background-color: var(--gray-20);
+                        color: var(--gray-90);
+                    }
+                }
+
+                .btn-modal-primary {
+                    background-color: var(--primary-70);
+                    color: var(--text-light);
+                    border: none;
+                    padding: 0.6rem 1.25rem;
+                    border-radius: 6px;
+                    font-size: 0.9rem;
+                    font-weight: 600;
+                    cursor: pointer;
+                    transition: background-color 0.15s ease;
+
+                    &:hover {
+                        background-color: var(--primary-80);
+                    }
+                }
+            }
+        }
+    }
+
+    .kca-groups-layout {
+        padding: 0 2rem;
+        margin-bottom: 6rem;
+
+        .groups-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .group-card {
+            background-color: var(--text-light);
+            border-radius: 6px;
+            border: 1px solid var(--gray-30);
+            overflow: hidden;
+
+            .group-card-top {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 1rem 1.25rem;
+                background-color: var(--gray-10);
+                border-bottom: 1px solid var(--gray-30);
+
+                .group-title-wrap {
+                    display: flex;
+                    align-items: center;
+                    gap: 0.5rem;
+                    color: var(--primary-70);
+
+                    svg {
+                        width: 16px;
+                        height: 16px;
+                        stroke-width: 2;
+                    }
+
+                    h2 {
+                        font-size: 1rem;
+                        color: var(--gray-90);
+                        margin: 0;
+                        font-weight: 600;
+                    }
+                }
+
+                .group-count {
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                    color: var(--gray-60);
+                    background-color: var(--gray-20);
+                    padding: 0.2rem 0.5rem;
+                    border-radius: 4px;
+                    border: 1px solid var(--gray-30);
+                }
+            }
+
+            .group-members-list {
+                display: flex;
+                flex-direction: column;
+
+                .member-item {
+                    display: flex;
+                    align-items: center;
+                    gap: 1rem;
+                    padding: 8px 15px;
+                    border-bottom: 1px solid var(--gray-20);
+                    transition: background-color 0.1s ease;
+                    cursor: pointer;
+
+                    &:last-child {
+                        border-bottom: none;
+                    }
+
+                    &:hover {
+                        background-color: var(--gray-10);
+                    }
+
+                    .member-avatar {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        width: 32px;
+                        height: 32px;
+                        background-color: var(--primary-10);
+                        color: var(--primary-70);
+                        border-radius: 4px;
+                        flex-shrink: 0;
+
+                        &.avatar-warm {
+                            background-color: var(--warm-10);
+                            color: var(--warm-70);
+                        }
+
+                        svg {
+                            width: 16px;
+                            height: 16px;
+                            stroke-width: 2;
+                        }
+                    }
+
+                    .member-info {
+                        display: flex;
+                        flex-direction: column;
+
+                        .member-name {
+                            font-size: 0.95rem;
+                            font-weight: 600;
+                            color: var(--gray-80);
+                            text-transform: capitalize;
+                        }
+
+                        .member-roles {
+                            display: flex;
+                            flex-wrap: wrap;
+                            gap: 5px;
+
+                            & span {
+                                font-size: 0.8rem;
+                                color: var(--gray-50);
+                                margin-top: 0.1rem;
+                                background-color: var(--gray-20);
+                                padding: 3px 5px;
+                                border-radius: 4px;
+                                text-transform: capitalize;
+
+                                &.committee {
+                                    background-color: var(--primary-10);
+                                    color: var(--primary-70);
+                                }
+
+                                &.warm-role {
+                                    background-color: var(--warm-10);
+                                    color: var(--warm-70);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    
+
+    @media (max-width: 768px) {
+        .kca-page-banner {
+            margin: 1rem 1rem 1.25rem 1rem;
+
+            .banner-content {
+                padding: 1.5rem;
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+
+                .banner-icon {
+                    display: none;
+                }
+            }
+        }
+
+        .kca-toolbar {
+            margin: 0 1rem 1rem 1rem;
+
+            .toolbar-container {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+
+                .btn-open-filters {
+                    width: 100%;
+                    justify-content: center;
+                }
+            }
+        }
+
+        .kca-groups-layout {
+            padding: 0 1rem;
+
+            .groups-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const modal = document.getElementById('filterModal');
+        const btnOpen = document.getElementById('btnOpenFilters');
+        const btnClose = document.getElementById('btnCloseFilters');
+
+        btnOpen.addEventListener('click', () => {
+            modal.classList.add('modal-active');
+            document.body.style.overflow = 'hidden';
+        });
+
+        btnClose.addEventListener('click', () => {
+            modal.classList.remove('modal-active');
+            document.body.style.overflow = '';
+        });
+
+        modal.addEventListener('click', (event) => {
+            if (event.target === modal) {
+                modal.classList.remove('modal-active');
+                document.body.style.overflow = '';
+            }
+        });
+    });
+
+    async function print_list() {
+        try {
+            toggle_loader(`global_loader`);
+            const response = await fetch('/api/persons/pdf/list');
+            if (!response.ok) throw new Error("Ha ocurrido un error al imprimir la lista. Contacte con Soporte.");
+            const pdfBlob = await response.blob();
+            const fileURL = URL.createObjectURL(pdfBlob);
+            toggle_loader(`global_loader`);
+            window.open(fileURL, '_blank');            
+        } catch (error) {
+            toggle_loader(`global_loader`);
+            show_backend_response(`global_back_message_container`, error, 10000);
+            console.error("Error al obtener el documento:", error);
+        }
+    }
+</script>

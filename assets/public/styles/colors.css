@@ -1,0 +1,44 @@
+:root {
+    --primary-10: #f0fdfa;
+    --primary-20: #ccfbf1;
+    --primary-30: #99f6e4;
+    --primary-40: #5eead4;
+    --primary-50: #2dd4bf;
+    --primary-60: #14b8a6;
+    --primary-70: #0f766e;
+    --primary-80: #115e59;
+    --primary-90: #134e4a;
+    --primary-100: #042f2e;
+
+    --warm-10: #fdf8f6;
+    --warm-20: #f2e8e5;
+    --warm-30: #e3d5d0;
+    --warm-40: #d4b8b0;
+    --warm-50: #c59b90;
+    --warm-60: #b07d6f;
+    --warm-70: #8c5b4e;
+    --warm-80: #70473c;
+    --warm-90: #57352d;
+    --warm-100: #3b221c;
+
+    --gray-10: #f8fafc;
+    --gray-20: #f1f5f9;
+    --gray-30: #e2e8f0;
+    --gray-40: #cbd5e1;
+    --gray-50: #94a3b8;
+    --gray-60: #64748b;
+    --gray-70: #475569;
+    --gray-80: #334155;
+    --gray-90: #1e293b;
+    --gray-100: #0f172a;
+
+    --meeting-treasures: #2c6e7a;
+    --meeting-treasures-tit: #1d4e57;
+    --meeting-apply: #c28e23;
+    --meeting-apply-tit: #9e7115;
+    --meeting-living: #a83227;
+    --meeting-living-tit: #7a221a;
+
+    --text-light: #ffffff;
+    --text-dark: var(--gray-90);
+}

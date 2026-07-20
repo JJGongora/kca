@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="16px" height="16px"><svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="16px" height="16px" version="1.1" style="shape-rendering:geometricPrecision; text-rendering:geometricPrecision; image-rendering:optimizeQuality; fill-rule:evenodd; clip-rule:evenodd" viewBox="0 0 16 16" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xodm="http://www.corel.com/coreldraw/odm/2003">
+ <defs>
+  <style type="text/css">
+   
+    .fil0 {fill:#66A0A5}
+    .fil1 {fill:white;fill-rule:nonzero}
+   
+  </style>
+ </defs>
+ <g id="SvgjsG1009">
+  <metadata id="SvgjsMetadata1008"></metadata>
+  <g id="SvgjsG1007">
+   <rect class="fil0" width="16" height="16"></rect>
+   <polygon class="fil1" points="1.52,10.28 2.39,10.28 2.39,8.84 2.83,8.38 4.48,10.28 5.54,10.28 3.44,7.85 5.45,5.72 4.41,5.72 2.39,7.89 2.39,5.72 1.52,5.72 "></polygon>
+   <path id="SvgjsPath1006" class="fil1" d="M5.62 8c0,1.39 0.96,2.36 2.34,2.36 0.55,0 1.13,-0.17 1.64,-0.51l-0.37 -0.61c-0.37,0.26 -0.76,0.4 -1.15,0.4 -0.91,0 -1.54,-0.67 -1.54,-1.64 0,-0.97 0.63,-1.64 1.54,-1.64 0.39,0 0.78,0.14 1.15,0.4l0.37 -0.61c-0.51,-0.34 -1.09,-0.51 -1.64,-0.51 -1.38,0 -2.34,0.97 -2.34,2.36z"></path>
+   <path id="SvgjsPath1005" class="fil1" d="M9.91 10.28l0.91 0 0.42 -1.08 1.9 0 0.42 1.08 0.91 0 -1.86 -4.56 -0.84 0 -1.86 4.56zm2.28 -3.57l0.72 1.83 -1.43 0 0.71 -1.83z"></path>
+  </g>
+ </g>
+</svg><style>@media (prefers-color-scheme: light) { :root { filter: none; } }
+@media (prefers-color-scheme: dark) { :root { filter: none; } }
+</style></svg>

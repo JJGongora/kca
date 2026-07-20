@@ -1,0 +1,14 @@
+{
+  "watch": [
+    "src/",
+    "server.js",
+    ".env"
+  ],
+  "ext": "js,ejs,json",
+  "ignore": [
+    "node_modules/",
+    "assets/",
+    "scripts/"
+  ],
+  "delay": "1500"
+}

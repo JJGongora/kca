@@ -1,0 +1,364 @@
+<div class="kca-formal-dashboard">
+
+    <div class="dashboard-sections">
+        <div class="control-panel">
+            <div class="panel-header">
+                <%- icon('user') %>
+                    <h2>Persona</h2>
+            </div>
+            <div class="panel-list">
+                <a href="/persons/me" class="list-item">
+                    <%- icon('contact') %>
+                        <span>Mi perfil</span>
+                </a>
+                <a href="" class="list-item">
+                    <%- icon('file-badge-2') %>
+                        <span>Mi tarjeta</span>
+                </a>
+                <a href="" class="list-item">
+                    <%- icon('circle-user') %>
+                        <span>Mi usuario</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <div class="panel-header">
+                <%- icon('users') %>
+                    <h2><%- `Grupo ${user_session?.service_group?.number || 'de servicio'}` %></h2>
+            </div>
+            <div class="panel-list">
+                <a href="/reports/group" class="list-item">
+                    <%- icon('calendar-clock') %>
+                        <span>Informe mensual</span>
+                </a>
+                <% if(user_session?.designations?.some(ds => (ds?.type == 'elder' || (ds?.type == 'ministerial_servant' && user_session?.group_role == 'overseer')))) { %>
+                <a href="/" class="list-item">
+                    <%- icon('heart-handshake') %>
+                        <span>Visitas de estímulo</span>
+                </a>
+                <% } %>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <div class="panel-header">
+                <%- icon('book-open') %>
+                    <h2>Reuniones</h2>
+            </div>
+            <div class="panel-list">
+                <a href="/" class="list-item">
+                    <%- icon('book') %>
+                        <span>Vida y ministerio cristianos</span>
+                </a>
+                <a href="/" class="list-item">
+                    <%- icon('sun-medium') %>
+                        <span>Reuniones de fin de semana</span>
+                </a>
+                <a href="/" class="list-item">
+                    <%- icon('clipboard-list') %>
+                        <span>Asistencia</span>
+                </a>
+                <a href="/" class="list-item inactive">
+                    <%- icon('mic') %>
+                        <span>Oradores y discursantes</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <div class="panel-header">
+                <%- icon('map') %>
+                    <h2>Predicación</h2>
+            </div>
+            <div class="panel-list">
+                <a href="/" class="list-item">
+                    <%- icon('map-pinned') %>
+                        <span>Territorios</span>
+                </a>
+                <a href="/" class="list-item">
+                    <%- icon('calendar-days') %>
+                        <span>Programa de predicación</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="control-panel panel-large">
+            <div class="panel-header">
+                <%- icon('building') %>
+                    <h2>Congregación</h2>
+            </div>
+            <div class="panel-list dual-column-list">
+                <% if(user_session?.permissions?.includes(`persons:read`)) { %>
+                <a href="/persons" class="list-item">
+                    <%- icon('users') %>
+                        <span>Personas</span>
+                </a>
+                <% } %>
+                <a href="/" class="list-item">
+                    <%- icon('star') %>
+                        <span>Precursores</span>
+                </a>
+                <a href="/" class="list-item">
+                    <%- icon('network') %>
+                        <span>Grupos de servicio</span>
+                </a>
+                <a href="/" class="list-item">
+                    <%- icon('git-merge') %>
+                        <span>Organigramas</span>
+                </a>
+                <a href="/" class="list-item">
+                    <%- icon('armchair') %>
+                        <span>Acomodadores</span>
+                </a>
+                <a href="/" class="list-item danger-item">
+                    <%- icon('archive') %>
+                        <span>Personas archivadas</span>
+                </a>
+            </div>
+        </div>
+
+        <% if(user_session?.permissions?.includes(`reports:congregation:read`) || user_session?.designations?.some(ds => [`elder`]?.includes(ds?.name))) { %>
+        <div class="control-panel">
+            <div class="panel-header">
+                <%- icon('pie-chart') %>
+                    <h2>Reportes e informes</h2>
+            </div>
+            <div class="panel-list">
+                <a href="/reportes/mensual" class="list-item">
+                    <%- icon('bar-chart-3') %>
+                        <span>Reporte mensual de predicación y asistencia</span>
+                </a>
+                <a href="/reportes/trimestral-semestral" class="list-item">
+                    <%- icon('trending-up') %>
+                        <span>Reporte trimestral y semestral</span>
+                </a>
+            </div>
+        </div>
+        <% } %>
+        <% if(user_session?.roles?.some(role => ['developer', 'administrator']?.includes(role?.name))) { %>
+        <div class="control-panel system-panel">
+            <div class="panel-header">
+                <%- icon('settings') %>
+                    <h2>Sistema</h2>
+            </div>
+            <div class="panel-list dual-column-list">
+                <a href="/sistema/usuarios" class="list-item">
+                    <%- icon('book-user') %>
+                        <span>Usuarios</span>
+                </a>
+                <a href="/sistema/configuracion" class="list-item">
+                    <%- icon('sliders-horizontal') %>
+                        <span>Configuración</span>
+                </a>
+                <a href="/sistema/notas" class="list-item">
+                    <%- icon('file-clock') %>
+                        <span>Notas de la versión</span>
+                </a>
+                <a href="/sistema/acerca-de" class="list-item">
+                    <%- icon('info') %>
+                        <span>Acerca de</span>
+                </a>
+            </div>
+        </div>
+        <% } %>
+    </div>
+</div>
+
+<style>
+    .kca-formal-dashboard {
+        padding: 2rem;
+        max-width: 1280px;
+        margin: 0 auto;
+        font-family: system-ui, -apple-system, sans-serif;
+        color: var(--gray-90);
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 2px solid var(--gray-90);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+
+            .page-title {
+                font-size: 1.75rem;
+                margin: 0;
+                font-weight: 600;
+                letter-spacing: -0.01em;
+            }
+
+            .system-status {
+                font-size: 0.875rem;
+                color: var(--gray-60);
+                font-weight: 500;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+            }
+        }
+
+        .dashboard-sections {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .control-panel {
+            background-color: var(--text-light);
+            border: 1px solid var(--gray-30);
+            border-radius: 6px;
+            overflow: hidden;
+
+            .panel-header {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                background-color: var(--gray-10);
+                padding: 1rem 1.25rem;
+                border-bottom: 1px solid var(--gray-30);
+
+                svg {
+                    width: 18px;
+                    height: 18px;
+                    color: var(--primary-70);
+                    stroke-width: 2;
+                }
+
+                h2 {
+                    font-size: 1.05rem;
+                    margin: 0;
+                    font-weight: 600;
+                    color: var(--gray-80);
+                }
+            }
+
+            .panel-list {
+                display: flex;
+                flex-direction: column;
+
+                .list-item {
+                    display: flex;
+                    align-items: center;
+                    gap: 0.75rem;
+                    padding: 0.875rem 1.25rem;
+                    color: var(--gray-70);
+                    text-decoration: none;
+                    font-size: 0.95rem;
+                    border-bottom: 1px solid var(--gray-20);
+                    transition: background-color 0.15s ease, color 0.15s ease;
+
+                    &:last-child {
+                        border-bottom: none;
+                    }
+
+                    svg {
+                        width: 16px;
+                        height: 16px;
+                        color: var(--gray-50);
+                        flex-shrink: 0;
+                        transition: color 0.15s ease;
+                    }
+
+                    &:hover {
+                        background-color: var(--gray-10);
+                        color: var(--primary-80);
+
+                        svg {
+                            color: var(--primary-60);
+                        }
+                    }
+
+                    &.danger-item {
+                        &:hover {
+                            color: var(--meeting-living);
+
+                            svg {
+                                color: var(--meeting-living);
+                            }
+                        }
+                    }
+
+                    &.inactive {
+                        pointer-events: none;
+                        background-color: var(--gray-20);
+                    }
+                }
+
+                &.dual-column-list {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+
+                    .list-item {
+                        border-bottom: 1px solid var(--gray-20);
+                        border-right: 1px solid var(--gray-20);
+
+                        &:nth-child(even) {
+                            border-right: none;
+                        }
+
+                        &:last-child,
+                        &:nth-last-child(2):nth-child(odd) {
+                            border-bottom: none;
+                        }
+                    }
+                }
+            }
+
+            &.panel-large {
+                grid-column: span 2;
+            }
+
+            &.system-panel {
+                grid-column: span 2;
+                border-color: var(--gray-40);
+
+                .panel-header {
+                    background-color: var(--gray-20);
+                    border-bottom-color: var(--gray-40);
+
+                    svg {
+                        color: var(--gray-70);
+                    }
+                }
+            }
+        }
+
+        @media (max-width: 768px) {
+            padding: 1.5rem 1rem;
+
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+
+            .dashboard-sections {
+                grid-template-columns: 1fr;
+            }
+
+            .control-panel {
+
+                &.panel-large,
+                &.system-panel {
+                    grid-column: span 1;
+                }
+
+                .panel-list {
+                    &.dual-column-list {
+                        grid-template-columns: 1fr;
+
+                        .list-item {
+                            border-right: none;
+                            border-bottom: 1px solid var(--gray-20);
+
+                            &:last-child {
+                                border-bottom: none;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+</style>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%- title %></title>
+    <%- include('../../partials/global-tags.ejs') %>
+    <link rel="stylesheet" href="<%- assets_address %>/public/styles/main.css">
+
+    <% if (typeof useTurnstile != 'undefined' && useTurnstile) { %>
+        <%- include('../../partials/scripts/turnstile.ejs') %>
+    <% } %>
+
+    <%- style %>
+</head>
+<body>
+    <%- include(`../../partials/public/nav.ejs`) %>
+    <%- include(`../../partials/public/backend_message_container.ejs`) %>
+    
+    <main><%- body %></main>
+    
+    <%- include(`../../partials/public/footer.ejs`) %>
+
+    <%- script %>
+</body>
+</html>

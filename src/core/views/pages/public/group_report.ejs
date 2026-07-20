@@ -1,0 +1,738 @@
+<%- include(`../../partials/public/loader.ejs`) %>
+
+<div class="kca-page-banner">
+    <div class="banner-image-container">
+        <img src="" alt="Portada de informes" class="banner-img">
+        <div class="banner-solid-overlay"></div>
+    </div>
+    <div class="banner-content">
+        <div class="banner-text">
+            <h1 class="banner-title">Informe del grupo <%- service_group?.service_group?.number %></h1>
+            <p class="banner-subtitle"><%- (new Date(target_date))?.toLocaleDateString('es-MX', { month: 'long', year: 'numeric', timeZone: 'UTC' }) %></p>
+        </div>
+        <div class="banner-icon">
+            <%- icon('file-spreadsheet') %>
+        </div>
+    </div>
+</div>
+
+<form onsubmit="send_report(this, event)" id="group_report">
+    <input type="hidden" name="service_group" value="<%- service_group?.service_group?.id %>">
+
+    <div class="kca-report-layout">
+        
+        <% if (service_group?.publisher) { %>
+        <div class="report-section-card">
+            <div class="section-header">
+                <h3><%- icon('users') %> Publicadores</h3>
+            </div>
+            <div class="section-body">
+                <div class="desktop-row-header grid-publicadores">
+                    <div>Nombre</div>
+                    <div class="text-center">Participó</div>
+                    <div class="text-center">Cursos</div>
+                    <div class="text-center">Prec. Aux.</div>
+                    <div class="text-center">Horas</div>
+                    <div>Notas / Observaciones</div>
+                </div>
+
+                <% service_group?.publisher?.forEach(person => { %>
+                <div class="report-row grid-publicadores">
+                    <input type="hidden" name="reports[<%- person_index %>][person_id]" value="<%- person?.id %>">
+                    <input type="hidden" name="reports[<%- person_index %>][designation]" value="<%- person?.preaching_designation %>">
+                    <div class="field-member">
+                        <span class="member-name"><%- person?.display_name %></span>
+                    </div>
+                    <div class="field-group text-center">
+                        <span class="field-label">Participó</span>
+                        <input disabled type="checkbox" name="reports[<%- person_index %>][participated]" class="kca-checkbox" <%- person?.current_report?.participated ? 'checked' : '' %>>
+                    </div>
+                    <div class="field-group text-center">
+                        <span class="field-label">Cursos Bíblicos</span>
+                        <input disabled type="number" name="reports[<%- person_index %>][bible_courses]" class="kca-input-number" value="<%- person?.current_report?.bible_courses || '' %>">
+                    </div>
+                    <div class="field-group text-center">
+                        <span class="field-label">Precursor Auxiliar</span>
+                        <input disabled type="checkbox" name="reports[<%- person_index %>][auxiliary]" class="kca-checkbox aux-checkbox" <%- person?.current_report?.designation == 'auxiliary' ? 'checked' : '' %>>
+                    </div>
+                    <div class="field-group text-center hours-field-wrap <%- person?.current_report?.designation == 'auxiliary' ? '' : 'hidden-field' %>">
+                        <span class="field-label">Horas Prec. Aux</span>
+                        <input disabled type="number" name="reports[<%- person_index %>][hours]" class="kca-input-number" value="<%- person?.current_report?.hours || '' %>">
+                    </div>
+                    <div class="field-group full-width-mobile">
+                        <span class="field-label">Notas</span>
+                        <textarea disabled name="reports[<%- person_index++ %>][remarks]" class="kca-input-text textarea"><%- person?.current_report?.remarks %></textarea>
+                    </div>
+                </div>
+                <% }); %>            
+            </div>
+        </div>
+        <% } %>
+
+        <% if (service_group?.auxiliary_pioneer) { %>
+        <div class="report-section-card">
+            <div class="section-header">
+                <h3><%- icon('briefcase') %> Precursores Auxiliares</h3>
+            </div>
+            <div class="section-body">
+                <div class="desktop-row-header grid-precursores">
+                    <div>Nombre</div>
+                    <div class="text-center">Participó</div>
+                    <div class="text-center">Cursos</div>
+                    <div class="text-center">Horas</div>
+                    <div>Notas / Observaciones</div>
+                </div>
+
+                <% service_group?.auxiliary_pioneer?.forEach(person => { %>
+                <div class="report-row grid-precursores">
+                    <input type="hidden" name="reports[<%- person_index %>][person_id]" value="<%- person?.id %>">
+                    <input type="hidden" name="reports[<%- person_index %>][designation]" value="<%- person?.preaching_designation %>">
+                    <div class="field-member">
+                        <span class="member-name"><%- person?.display_name %></span>
+                    </div>
+                    <div class="field-group text-center">
+                        <span class="field-label">Participó</span>
+                        <input disabled type="checkbox" name="reports[<%- person_index %>][participated]" class="kca-checkbox" <%- person?.current_report?.participated ? 'checked' : '' %>>
+                    </div>
+                    <div class="field-group text-center">
+                        <span class="field-label">Cursos Bíblicos</span>
+                        <input disabled type="number" name="reports[<%- person_index %>][bible_courses]" class="kca-input-number" value="<%- person?.current_report?.bible_courses || '' %>">
+                    </div>
+                    <div class="field-group text-center">
+                        <span class="field-label">Horas</span>
+                        <input disabled type="number" class="kca-input-number" name="reports[<%- person_index %>][hours]" value="<%- person?.current_report?.hours || '' %>">
+                    </div>
+                    <div class="field-group full-width-mobile">
+                        <span class="field-label">Notas</span>
+                        <textarea disabled name="reports[<%- person_index++ %>][remarks]" class="kca-input-text textarea"><%- person?.current_report?.remarks %></textarea>
+                    </div>
+                </div>
+                <% }); %>
+            </div>
+        </div>
+        <% } %>
+
+        <% if (service_group?.regular_pioneer) { %>
+        <div class="report-section-card">
+            <div class="section-header">
+                <h3><%- icon('award') %> Precursores Regulares</h3>
+            </div>
+            <div class="section-body">
+                <div class="desktop-row-header grid-precursores">
+                    <div>Nombre</div>
+                    <div class="text-center">Participó</div>
+                    <div class="text-center">Cursos</div>
+                    <div class="text-center">Horas</div>
+                    <div>Notas / Observaciones</div>
+                </div>
+
+                <% service_group?.regular_pioneer?.forEach(person => { %>
+                <div class="report-row grid-precursores">
+                    <input type="hidden" name="reports[<%- person_index %>][person_id]" value="<%- person?.id %>">
+                    <input type="hidden" name="reports[<%- person_index %>][designation]" value="<%- person?.preaching_designation %>">
+                    <div class="field-member">
+                        <span class="member-name"><%- person?.display_name %></span>
+                    </div>
+                    <div class="field-group text-center">
+                        <span class="field-label">Participó</span>
+                        <input disabled type="checkbox" name="reports[<%- person_index %>][participated]" class="kca-checkbox" <%- person?.current_report?.participated ? 'checked' : '' %>>
+                    </div>
+                    <div class="field-group text-center">
+                        <span class="field-label">Cursos Bíblicos</span>
+                        <input disabled type="number" name="reports[<%- person_index %>][bible_courses]" class="kca-input-number" value="<%- person?.current_report?.bible_courses || '' %>">
+                    </div>
+                    <div class="field-group text-center">
+                        <span class="field-label">Horas</span>
+                        <input disabled type="number" class="kca-input-number" name="reports[<%- person_index %>][hours]" value="<%- person?.current_report?.hours || '' %>">
+                    </div>
+                    <div class="field-group full-width-mobile">
+                        <span class="field-label">Notas</span>
+                        <textarea disabled name="reports[<%- person_index++ %>][remarks]" class="kca-input-text textarea"><%- person?.current_report?.remarks %></textarea>
+                    </div>
+                </div>
+                <% }); %>
+            </div>
+        </div>
+        <% } %>
+
+        <% if (service_group?.special_pioneer) { %>
+        <div class="report-section-card">
+            <div class="section-header">
+                <h3><%- icon('star') %> Precursores Especiales</h3>
+            </div>
+            <div class="section-body">
+                <div class="desktop-row-header grid-precursores">
+                    <div>Nombre</div>
+                    <div class="text-center">Participó</div>
+                    <div class="text-center">Cursos</div>
+                    <div class="text-center">Horas</div>
+                    <div>Notas / Observaciones</div>
+                </div>
+
+                <% service_group?.special_pioneer?.forEach(person => { %>
+                <div class="report-row grid-precursores">
+                    <input type="hidden" name="reports[<%- person_index %>][person_id]" value="<%- person?.id %>">
+                    <input type="hidden" name="reports[<%- person_index %>][designation]" value="<%- person?.preaching_designation %>">
+                    <div class="field-member">
+                        <span class="member-name"><%- person?.display_name %></span>
+                    </div>
+                    <div class="field-group text-center">
+                        <span class="field-label">Participó</span>
+                        <input disabled type="checkbox" name="reports[<%- person_index %>][participated]" class="kca-checkbox" <%- person?.current_report?.participated ? 'checked' : '' %>>
+                    </div>
+                    <div class="field-group text-center">
+                        <span class="field-label">Cursos Bíblicos</span>
+                        <input disabled type="number" name="reports[<%- person_index %>][bible_courses]" class="kca-input-number" value="<%- person?.current_report?.bible_courses || '' %>">
+                    </div>
+                    <div class="field-group text-center">
+                        <span class="field-label">Horas</span>
+                        <input disabled type="number" class="kca-input-number" name="reports[<%- person_index %>][hours]" value="<%- person?.current_report?.hours || '' %>">
+                    </div>
+                    <div class="field-group full-width-mobile">
+                        <span class="field-label">Notas</span>
+                        <textarea disabled name="reports[<%- person_index++ %>][remarks]" class="kca-input-text textarea"><%- person?.current_report?.remarks %></textarea>
+                    </div>
+                </div>
+                <% }); %>
+            </div>
+        </div>
+        <% } %>
+
+        <% if (service_group?.inactive) { %>
+        <div class="report-section-card">
+            <div class="section-header header-warm">
+                <h3><%- icon('user-minus') %> Inactivos</h3>
+            </div>
+            <div class="section-body">
+                <div class="desktop-row-header grid-publicadores">
+                    <div>Nombre</div>
+                    <div class="text-center">Participó</div>
+                    <div class="text-center">Cursos</div>
+                    <div class="text-center">Prec. Aux.</div>
+                    <div class="text-center">Horas</div>
+                    <div>Notas / Observaciones</div>
+                </div>
+
+                <% service_group?.inactive?.forEach(person => { %>
+                <div class="report-row grid-publicadores">
+                    <input type="hidden" name="reports[<%- person_index %>][person_id]" value="<%- person?.id %>">
+                    <input type="hidden" name="reports[<%- person_index %>][designation]" value="<%- person?.preaching_designation %>">
+                    <div class="field-member">
+                        <span class="member-name"><%- person?.display_name %></span>
+                    </div>
+                    <div class="field-group text-center">
+                        <span class="field-label">Participó</span>
+                        <input disabled type="checkbox" name="reports[<%- person_index %>][participated]" class="kca-checkbox" <%- person?.current_report?.participated ? 'checked' : '' %>>
+                    </div>
+                    <div class="field-group text-center">
+                        <span class="field-label">Cursos Bíblicos</span>
+                        <input disabled type="number" name="reports[<%- person_index %>][bible_courses]" class="kca-input-number" value="<%- person?.current_report?.bible_courses || '' %>">
+                    </div>
+                    <div class="field-group text-center">
+                        <span class="field-label">Precursor Auxiliar</span>
+                        <input disabled type="checkbox" name="reports[<%- person_index %>][auxiliary]" class="kca-checkbox aux-checkbox" <%- person?.current_report?.designation == 'auxiliary' ? 'checked' : '' %>>
+                    </div>
+                    <div class="field-group text-center hours-field-wrap <%- person?.current_report?.designation == 'auxiliary' ? '' : 'hidden-field' %>">
+                        <span class="field-label">Horas Prec. Aux</span>
+                        <input disabled type="number" name="reports[<%- person_index %>][hours]" class="kca-input-number" value="<%- person?.current_report?.hours || '' %>">
+                    </div>
+                    <div class="field-group full-width-mobile">
+                        <span class="field-label">Notas</span>
+                        <textarea disabled name="reports[<%- person_index++ %>][remarks]" class="kca-input-text textarea"><%- person?.current_report?.remarks %></textarea>
+                    </div>
+                </div>
+                <% }); %>
+            </div>
+        </div>
+        <% } %>
+    </div>
+
+    <div class="kca-action-bar">
+        <div class="action-bar-container">
+            <div class="action-buttons">
+                <button type="button" class="btn-action-outline" data-edit-toggle onclick="toggleEditMode(true, 'group_report')">
+                    <%- icon('pencil') %>
+                        <span>Editar</span>
+                </button>
+                <div id="edit_actions" data-edit-actions style="display: none;">                    
+                    <button class="btn-action-primary" id="submit_save_button" type="submit">
+                        <%- icon(`save`) %>
+                        <span>Guardar</span>
+                    </button>
+                    <button type="button" class="btn-action-warning" onclick="cancelEditMode('group_report')">
+                        <%- icon('ban') %>
+                            <span>Cancelar</span>
+                    </button>
+                </div>
+
+                <% if(granted_permissions?.includes(`reports:group:all`)) { %>
+                <div class="custom-select-wrapper" id="group_selector">
+                <button type="button" class="btn-action-outline btn-dropdown-trigger" onclick="toggleDropdown(event, 'groupsDropdown')">
+                    <%- icon('network') %>
+                    <span id="selected_group_text"><%- `Grupo ${service_group?.service_group?.number}` %></span>
+                    <%- icon('chevron-down') %>
+                </button>
+                
+                <div class="custom-dropdown-menu" id="groupsDropdown">
+                        <div class="dropdown-menu-scroll">
+                            <% service_groups?.forEach(sg => { %>
+                                <button type="button" class="dropdown-item" onclick="window.location.href=`/reports/group?sg=<%- sg?.id %>`">
+                                    Grupo <%- `${sg?.group_number}${(sg?.overseer?.name) ? ` (${sg?.overseer?.name})` : ''}` %>
+                                </button>
+                            <% }); %>
+                        </div>
+                    </div>
+                </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</form>
+
+<style>
+    main {
+        font-family: apple-system, BlinkMacSystemFont, "Google Sans", sans-serif;
+        background-color: var(--gray-10);
+        min-height: 100vh;
+    }
+
+        *, *::before, *::after {
+        box-sizing: border-box !important;
+    }
+
+    .kca-page-banner {
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+        margin: 2rem 2rem 1.5rem 2rem;
+        min-height: 110px;
+        display: flex;
+        align-items: center;
+        background-color: var(--gray-90);
+        box-shadow: 0 4px 15px -5px rgba(15, 23, 42, 0.05);
+
+        .banner-image-container {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+
+            .banner-img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+            }
+
+            .banner-solid-overlay {
+                position: absolute;
+                inset: 0;
+                background-color: rgba(15, 23, 42, 0.85);
+            }
+        }
+
+        .banner-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 1.5rem 2.5rem;
+
+            .banner-text {
+                .banner-title {
+                    font-size: 1.6rem;
+                    color: var(--text-light);
+                    margin: 0 0 0.2rem 0;
+                    font-weight: 600;
+                    letter-spacing: -0.01em;
+                }
+
+                .banner-subtitle {
+                    font-size: 0.9rem;
+                    color: var(--gray-40);
+                    margin: 0;
+                    text-transform: capitalize;
+                }
+            }
+
+            .banner-icon {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 48px;
+                height: 48px;
+                background-color: rgba(255, 255, 255, 0.1);
+                border: 1px solid rgba(255, 255, 255, 0.15);
+                border-radius: 10px;
+                color: var(--text-light);
+
+                svg {
+                    width: 22px;
+                    height: 22px;
+                    stroke-width: 1.75;
+                }
+            }
+        }
+    }
+
+    .kca-report-layout {
+        padding: 0 2rem;
+        margin-bottom: 7rem;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        align-items: start;
+        grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+
+        .report-section-card {
+            background-color: var(--text-light);
+            border-radius: 8px;
+            border: 1px solid var(--gray-30);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.02);
+            overflow: hidden;
+
+            .section-header {
+                padding: 1rem 1.25rem;
+                background-color: var(--gray-10);
+                border-bottom: 1px solid var(--gray-30);
+
+                &.header-warm {
+                    background-color: var(--warm-10);
+                }
+
+                h3 {
+                    margin: 0;
+                    display: flex;
+                    align-items: center;
+                    gap: 0.6rem;
+                    font-size: 1.05rem;
+                    font-weight: 600;
+                    color: var(--gray-80);
+
+                    svg {
+                        width: 18px;
+                        height: 18px;
+                        color: var(--primary-60);
+                        stroke-width: 2;
+                    }
+                }
+            }
+
+            .section-body {
+                display: flex;
+                flex-direction: column;
+            }
+        }
+    }
+
+    .desktop-row-header {
+        display: grid;
+        padding: 0.6rem 1.25rem;
+        background-color: var(--text-light);
+        border-bottom: 1px solid var(--gray-30);
+        font-size: 0.6rem;
+        font-weight: 600;
+        color: var(--gray-50);
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+
+        @media (max-width: 768px) {
+            display: none !important;
+        }
+    }
+
+    .grid-publicadores { 
+        display: grid;
+        grid-template-columns: 2fr 0.7fr 0.8fr 0.8fr 0.8fr 2.5fr; 
+        gap: 0.5rem;
+    }
+    .grid-precursores { 
+        display: grid;
+        grid-template-columns: 2fr 0.7fr 0.8fr 0.8fr 2.5fr; 
+        gap: 0.5rem;
+    }
+    .grid-inactivos { 
+        display: grid;
+        grid-template-columns: 2fr 0.7fr 0.8fr 2.5fr; 
+        gap: 0.5rem;
+    }
+
+    .report-row {
+        display: grid;
+        padding: 0.75rem 1.25rem;
+        border-bottom: 1px solid var(--gray-20);
+        align-items: center;
+        gap: 0.5rem;
+
+        &:last-child {
+            border-bottom: none;
+        }
+
+        &:hover {
+            background-color: var(--gray-10);
+        }        
+
+        .field-member {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+
+            .member-name {
+                font-size: 0.9rem;
+                font-weight: 500;
+                text-transform: capitalize;
+                color: var(--gray-80);
+            }
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+
+            .field-label {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 1.25rem 1rem;
+            border-bottom: 2px solid var(--gray-30);
+            align-items: start;
+
+            .field-member {
+                border-bottom: 1px dashed var(--gray-30);
+                padding-bottom: 0.5rem;
+                margin-bottom: 0.2rem;
+                
+                .member-name {
+                    font-size: 1rem;
+                    font-weight: 600;
+                }
+            }
+
+            .field-group {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                gap: 1rem;
+
+                .field-label {
+                    display: inline-block;
+                    font-size: 0.85rem;
+                    color: var(--gray-60);
+                    font-weight: 500;
+                }
+            }
+
+            .full-width-mobile {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.4rem;
+
+                .kca-input-text {
+                    width: 100%;
+                }
+            }
+
+            .field-group, .field-member {
+                width: 100%;
+            }
+        }
+    }
+
+    .text-center { text-align: center; }
+
+    .kca-checkbox {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--primary-60);
+        cursor: pointer;
+        border: 1px solid var(--gray-40);
+        border-radius: 4px;
+        margin: auto;
+
+        @media(max-width: 768px) {
+            margin: 0;
+        }
+    }
+
+    .kca-input-number {
+        width: 65px;
+        padding: 0.4rem;
+        border: 1px solid var(--gray-40);
+        border-radius: 4px;
+        text-align: center;
+        font-family: inherit;
+        font-size: 0.9rem;
+        color: var(--gray-80);
+        background-color: var(--text-light);
+
+        &:focus {
+            outline: none;
+            border-color: var(--primary-50);
+        }
+    }
+
+    .kca-input-text {
+        width: 100%;
+        padding: 0.45rem 0.6rem;
+        border: 1px solid var(--gray-40);
+        border-radius: 4px;
+        font-family: inherit;
+        font-size: 0.85rem;
+        color: var(--gray-80);
+        background-color: var(--text-light);
+
+        &:focus {
+            outline: none;
+            border-color: var(--primary-50);
+        }
+        &::placeholder { color: var(--gray-40); }
+        &.textarea {
+            line-height: 1;
+            font-size: 0.75rem;
+        }
+    }
+
+    .hours-field-wrap {
+        transition: opacity 0.2s ease-in-out;
+        
+        &.hidden-field {
+            @media (min-width: 769px) {
+                visibility: hidden;
+                pointer-events: none;
+            }
+            
+            @media (max-width: 768px) {
+                display: none !important;
+            }
+        }
+    }
+
+    @media (max-width: 768px) {
+        .kca-page-banner {
+            margin: 1rem 1rem 1.25rem 1rem;
+            .banner-content {
+                padding: 1.25rem 1.5rem;
+                flex-direction: column;
+                text-align: center;
+                gap: 0.75rem;
+                .banner-icon { display: none; }
+            }
+        }
+
+        .kca-report-layout {
+            padding: 0 1rem;
+            margin-bottom: 8.5rem;
+            grid-template-columns: auto;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const auxCheckboxes = document.querySelectorAll('.aux-checkbox');
+        
+        auxCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const row = this.closest('.report-row');
+                const hoursField = row.querySelector('.hours-field-wrap');
+                
+                if (hoursField) {
+                    if (this.checked) {
+                        hoursField.classList.remove('hidden-field');
+                        const input = hoursField.querySelector('input');
+                        if(input) input.focus();
+                    } else {
+                        hoursField.classList.add('hidden-field');
+                        const input = hoursField.querySelector('input');
+                        if(input) input.value = '';
+                    }
+                }
+            });
+        });
+    });
+
+    async function send_report(form, event) {
+        try {
+            toggle_loader(`global_loader`);
+            event?.preventDefault();
+            
+            const disabledInputs = form.querySelectorAll(':disabled');
+            disabledInputs.forEach(input => input.disabled = false);
+
+            const formData = new FormData(form);
+            let data = Object.fromEntries(formData.entries());
+            data = appendTrashBinToData(data);
+
+            disabledInputs.forEach(input => input.disabled = true);
+
+            const res = await fetch(`/api/reports/group`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                body: JSON.stringify(data)
+            });
+            const res_json = await res.json();
+            if (res_json?.success) {
+                show_backend_response(`global_back_message_container`, res_json, 5000, form.id);
+            } else {
+                show_backend_response(`global_back_message_container`, res_json, 8000, form.id);
+            }
+            toggle_loader(`global_loader`);
+        } catch (error) {
+            toggle_loader(`global_loader`);
+            show_backend_response(`global_back_message_container`, error, 8000, form.id);
+            console.error("Error al actualizar la información de la persona:", error);
+        }
+    }
+
+    function toggleDropdown(event, dropdownId) {
+        event.stopPropagation(); 
+        const dropdown = document.getElementById(dropdownId);
+        const triggerBtn = event.currentTarget;
+        
+        if (dropdown.classList.contains('show')) {
+            dropdown.classList.remove('show');
+            triggerBtn.classList.remove('is-open');
+        } else {
+            closeAllDropdowns();
+            dropdown.classList.add('show');
+            triggerBtn.classList.add('is-open');
+        }
+    }
+
+    function selectOption(event, textSpanId, value, label) {
+        const textSpan = document.getElementById(textSpanId);
+        if (textSpan) textSpan.textContent = label;
+        const currentDropdown = event.currentTarget.closest('.custom-dropdown-menu');
+        if (currentDropdown) {
+            const allItems = currentDropdown.querySelectorAll('.dropdown-item');
+            allItems.forEach(item => item.classList.remove('active'));
+        }
+        event.currentTarget.classList.add('active');
+        closeAllDropdowns();
+        console.log(`Valor seleccionado: ${value} (Se actualizó el span: #${textSpanId})`);
+    }
+
+    function closeAllDropdowns() {
+        const dropdowns = document.querySelectorAll('.custom-dropdown-menu.show');
+        const triggers = document.querySelectorAll('.btn-dropdown-trigger.is-open');        
+        dropdowns.forEach(dd => dd.classList.remove('show'));
+        triggers.forEach(tr => tr.classList.remove('is-open'));
+    }
+
+    document.addEventListener('click', (event) => {
+        const isClickInside = event.target.closest('.custom-select-wrapper');
+        if (!isClickInside) {
+            closeAllDropdowns();
+        }
+    });
+
+</script>
